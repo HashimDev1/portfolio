@@ -1,119 +1,139 @@
-import { useEffect, useState } from "react";
-import { Menu, X, Sun, Moon, DownloadCloud } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState, useEffect } from "react";
+import { Menu, X, Sun, Moon, ArrowUpRight } from "lucide-react";
+import { useRouter } from "../context/routerStore";
+import { useTheme } from "../context/themeStore";
+import { siteConfig } from "../data/portfolioData";
 
-const navLinks = [
-  { name: "Home", href: "#home" },
-  { name: "About", href: "#about" },
-  { name: "Skills", href: "#skills" },
-  { name: "Experience", href: "#experience" },
-  { name: "Services", href: "#services" },
-  { name: "Portfolio", href: "#projects" },
-  { name: "Contact", href: "#contact" },
+const navItems = [
+  { label: "Services", target: "/#services" },
+  { label: "Work", target: "/#work" },
+  { label: "About", target: "/#about" },
+  { label: "Contact", target: "/#contact" },
 ];
 
-function Navbar() {
-  const [open, setOpen] = useState(false);
+export default function Navbar() {
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [darkMode, setDarkMode] = useState(true);
+  const { navigate } = useRouter();
+  const { theme, toggleTheme } = useTheme();
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 16);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const handleNavClick = (e, target) => {
+    e.preventDefault();
+    setMobileOpen(false);
+    navigate(target);
+  };
+
   return (
-    <motion.header
-      initial={{ y: -70, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.6 }}
-      className={`fixed left-0 top-0 z-50 w-full transition-all duration-300 ${
+    <header
+      className={`sticky top-0 z-50 w-full transition-[background-color,border-color] duration-200 ${
         scrolled
-          ? "bg-[#1F120B]/95 shadow-xl backdrop-blur-xl"
-          : "bg-[#1F120B]/80 backdrop-blur-md"
+          ? "border-b border-[var(--border-subtle)] bg-[var(--nav-bg)] backdrop-blur-xl"
+          : "border-b border-transparent bg-transparent"
       }`}
     >
-      <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-        <a href="#home" className="flex items-center gap-3 text-2xl font-black text-[#D4AF37]">
-          <img
-            src="/Hashim1.png"
-            alt="Hashim"
-            className="h-9 w-9 rounded-full border-2 border-[#D4AF37] object-cover shadow-[0_0_10px_rgba(212,175,55,0.3)]"
-          />
-          <span>
-            Hashim<span className="text-[#FFF8E7]">.</span>
-          </span>
+      <nav
+        className="container-studio flex h-[72px] items-center justify-between"
+        aria-label="Primary Navigation"
+      >
+        <a
+          href="/"
+          onClick={(e) => handleNavClick(e, "/")}
+          className="font-display text-xl font-bold tracking-tight text-[var(--text-primary)] transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
+        >
+          {siteConfig.brand}
+          <span className="text-[var(--accent)]">.</span>
         </a>
 
-        <div className="hidden items-center gap-8 lg:flex">
-          {navLinks.map((link) => (
+        <div className="hidden items-center gap-8 md:flex">
+          {navItems.map((item) => (
             <a
-              key={link.name}
-              href={link.href}
-              className="text-sm font-semibold text-[#FFF8E7]/80 transition hover:text-[#D4AF37]"
+              key={item.label}
+              href={item.target}
+              onClick={(e) => handleNavClick(e, item.target)}
+              className="text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
             >
-              {link.name}
+              {item.label}
             </a>
           ))}
         </div>
 
-        <div className="hidden items-center gap-4 lg:flex">
+        <div className="hidden items-center gap-3 md:flex">
           <button
             type="button"
-            onClick={() => setDarkMode(!darkMode)}
-            className="rounded-full border border-[#D4AF37]/40 bg-[#3B2416] p-2 text-[#D4AF37] transition hover:bg-[#D4AF37] hover:text-[#1F120B]"
+            onClick={toggleTheme}
+            aria-label={
+              theme === "dark" ? "Switch to light theme" : "Switch to dark theme"
+            }
+            className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
           >
-            {darkMode ? <Sun size={18} /> : <Moon size={18} />}
+            {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
           </button>
 
           <a
-            href="/Muhammad-Hashim-CV.pdf"
-            download
-            className="flex items-center gap-2 rounded-full bg-[#D4AF37] px-5 py-2 text-sm font-bold text-[#1F120B] transition hover:bg-[#B9823A]"
+            href="/#contact"
+            onClick={(e) => handleNavClick(e, "/#contact")}
+            className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-[var(--text-primary)] px-4 text-sm font-semibold text-[var(--bg-main)] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
           >
-            Download CV <DownloadCloud size={16} />
+            Let&apos;s Talk
+            <ArrowUpRight size={15} />
           </a>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setOpen(!open)}
-          className="rounded-lg bg-[#3B2416] p-2 text-[#D4AF37] lg:hidden"
-        >
-          {open ? <X size={24} /> : <Menu size={24} />}
-        </button>
+        <div className="flex items-center gap-2 md:hidden">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={
+              theme === "dark" ? "Switch to light theme" : "Switch to dark theme"
+            }
+            className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)]"
+          >
+            {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((v) => !v)}
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileOpen}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-primary)]"
+          >
+            {mobileOpen ? <X size={18} /> : <Menu size={18} />}
+          </button>
+        </div>
       </nav>
 
-      {open && (
-        <div className="bg-[#1F120B] lg:hidden border-t border-[#D4AF37]/15">
-          <div className="flex flex-col gap-4 px-6 py-5">
-            {navLinks.map((link) => (
+      {mobileOpen && (
+        <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-card)] md:hidden">
+          <div className="container-studio flex flex-col gap-1 py-4">
+            {navItems.map((item) => (
               <a
-                key={link.name}
-                href={link.href}
-                onClick={() => setOpen(false)}
-                className="block py-1 text-[#FFF8E7] transition hover:text-[#D4AF37]"
+                key={item.label}
+                href={item.target}
+                onClick={(e) => handleNavClick(e, item.target)}
+                className="rounded-[10px] px-3 py-3 text-base font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
               >
-                {link.name}
+                {item.label}
               </a>
             ))}
-
             <a
-              href="/Muhammad-Hashim-CV.pdf"
-              download
-              className="mt-2 flex w-fit items-center gap-2 rounded-full bg-[#D4AF37] px-5 py-2 text-sm font-bold text-[#1F120B]"
+              href="/#contact"
+              onClick={(e) => handleNavClick(e, "/#contact")}
+              className="mt-2 inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-[var(--text-primary)] px-4 text-sm font-semibold text-[var(--bg-main)]"
             >
-              Download CV <DownloadCloud size={16} />
+              Let&apos;s Talk
+              <ArrowUpRight size={15} />
             </a>
           </div>
         </div>
       )}
-    </motion.header>
+    </header>
   );
 }
-
-export default Navbar;

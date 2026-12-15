@@ -1,27 +1,48 @@
+import { useState } from "react";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
-import About from "./components/About";
-import Skills from "./components/Skills";
 import Services from "./components/Services";
-import Projects from "./components/Projects";
-import Experience from "./components/Experience";
+import SelectedWork from "./components/SelectedWork";
+import WhyWorkWithMe from "./components/WhyWorkWithMe";
+import Process from "./components/Process";
+import About from "./components/About";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
+import ProjectCaseStudy from "./components/ProjectCaseStudy";
+import WorkArchive from "./components/WorkArchive";
+import { useRouter } from "./context/routerStore";
 
-function App() {
+export default function App() {
+  const { pathname } = useRouter();
+  const [selectedService, setSelectedService] = useState("");
+
+  const workMatch = pathname.match(/^\/work\/([^/]+)$/);
+  const isWorkArchive = pathname === "/work";
+
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#F7EFD8] text-[#1F120B]">
+    <div className="min-h-screen overflow-x-hidden bg-[var(--bg-main)] text-[var(--text-primary)]">
       <Navbar />
-      <Hero />
-      <About />
-      <Skills />
-      <Services />
-      <Projects />
-      <Experience />
-      <Contact />
+
+      {workMatch ? (
+        <ProjectCaseStudy key={workMatch[1]} slug={workMatch[1]} />
+      ) : isWorkArchive ? (
+        <WorkArchive />
+      ) : (
+        <main>
+          <Hero />
+          <Services onSelectService={setSelectedService} />
+          <SelectedWork />
+          <WhyWorkWithMe />
+          <Process />
+          <About />
+          <Contact
+            preselectedService={selectedService}
+            onClearService={() => setSelectedService("")}
+          />
+        </main>
+      )}
+
       <Footer />
     </div>
   );
 }
-
-export default App;
