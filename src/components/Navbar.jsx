@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Menu, X, Sun, Moon, ArrowUpRight } from "lucide-react";
+import { Menu, X, Sun, Moon, ArrowUpRight, Download } from "lucide-react";
 import { useRouter } from "../context/routerStore";
 import { useTheme } from "../context/themeStore";
 import { siteConfig } from "../data/portfolioData";
@@ -51,7 +51,7 @@ export default function Navbar() {
           <span className="text-[var(--accent)]">.</span>
         </a>
 
-        <div className="hidden items-center gap-8 md:flex">
+        <div className="hidden items-center gap-6 lg:gap-8 md:flex">
           {navItems.map((item) => (
             <a
               key={item.label}
@@ -64,7 +64,7 @@ export default function Navbar() {
           ))}
         </div>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-2.5 md:flex">
           <button
             type="button"
             onClick={toggleTheme}
@@ -75,6 +75,16 @@ export default function Navbar() {
           >
             {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
           </button>
+
+          <a
+            href={siteConfig.resumeUrl}
+            download="Muhammad_Hashim_Professional_Resume.pdf"
+            aria-label="Download Muhammad Hashim CV PDF"
+            className="inline-flex h-10 items-center gap-1.5 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3.5 text-sm font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+          >
+            <Download size={15} className="text-[var(--accent)]" />
+            <span>CV</span>
+          </a>
 
           <a
             href="/#contact"
@@ -123,14 +133,26 @@ export default function Navbar() {
                 {item.label}
               </a>
             ))}
-            <a
-              href="/#contact"
-              onClick={(e) => handleNavClick(e, "/#contact")}
-              className="mt-2 inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-[var(--text-primary)] px-4 text-sm font-semibold text-[var(--bg-main)]"
-            >
-              Let&apos;s Talk
-              <ArrowUpRight size={15} />
-            </a>
+            <div className="mt-2 grid grid-cols-2 gap-2.5">
+              <a
+                href={siteConfig.resumeUrl}
+                download="Muhammad_Hashim_Professional_Resume.pdf"
+                onClick={() => setMobileOpen(false)}
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 text-sm font-medium text-[var(--text-primary)]"
+              >
+                <Download size={15} className="text-[var(--accent)]" />
+                <span>Download CV</span>
+              </a>
+
+              <a
+                href="/#contact"
+                onClick={(e) => handleNavClick(e, "/#contact")}
+                className="inline-flex h-11 items-center justify-center gap-1.5 rounded-[10px] bg-[var(--text-primary)] px-4 text-sm font-semibold text-[var(--bg-main)]"
+              >
+                Let&apos;s Talk
+                <ArrowUpRight size={15} />
+              </a>
+            </div>
           </div>
         </div>
       )}
