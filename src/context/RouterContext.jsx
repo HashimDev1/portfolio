@@ -1,41 +1,63 @@
 import { useCallback, useEffect, useState } from "react";
 import { RouterContext } from "./routerStore";
 
-function getNormalizedPath() {
-  const path = window.location.pathname || "/";
-  return path.length > 1 && path.endsWith("/") ? path.slice(0, -1) : path;
+function getLocationSnapshot() {
+  if (typeof window === "undefined") {
+    return { pathname: "/", search: "", hash: "" };
+  }
+  const raw = window.location.pathname || "/";
+  const pathname = raw.length > 1 && raw.endsWith("/") ? raw.slice(0, -1) : raw;
+  return {
+    pathname,
+    search: window.location.search || "",
+    hash: window.location.hash || "",
+  };
 }
 
 export function RouterProvider({ children }) {
-  const [pathname, setPathname] = useState(getNormalizedPath);
+  const [loc, setLoc] = useState(getLocationSnapshot);
 
   useEffect(() => {
     const handlePopState = () => {
-      setPathname(getNormalizedPath());
+      setLoc(getLocationSnapshot());
     };
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
   const navigate = useCallback((to, options = {}) => {
-    const [rawPath, hashPart] = to.split("#");
+    const [beforeHash, rawHash] = to.split("#");
+    const [rawPath, rawSearch] = beforeHash.split("?");
+
     const targetPath = rawPath || "/";
-    const normalized =
+    const normalizedPath =
       targetPath.length > 1 && targetPath.endsWith("/")
         ? targetPath.slice(0, -1)
         : targetPath;
 
-    const fullTarget = hashPart ? `${normalized}#${hashPart}` : normalized;
+    const searchPart = rawSearch ? `?${rawSearch}` : "";
+    const hashPart = rawHash ? `#${rawHash}` : "";
+    const fullTarget = `${normalizedPath}${searchPart}${hashPart}`;
+    const currentFull =
+      window.location.pathname + window.location.search + window.location.hash;
 
-    if (window.location.pathname + window.location.hash !== fullTarget) {
-      window.history.pushState({}, "", fullTarget);
-      setPathname(normalized);
+    if (currentFull !== fullTarget) {
+      if (options.replace) {
+        window.history.replaceState({}, "", fullTarget);
+      } else {
+        window.history.pushState({}, "", fullTarget);
+      }
+      setLoc({
+        pathname: normalizedPath,
+        search: searchPart,
+        hash: hashPart,
+      });
     }
 
-    if (hashPart) {
+    if (rawHash && !options.preserveScroll) {
       requestAnimationFrame(() => {
         setTimeout(() => {
-          const el = document.getElementById(hashPart);
+          const el = document.getElementById(rawHash);
           if (el) {
             el.scrollIntoView({ behavior: "smooth", block: "start" });
           }
@@ -47,7 +69,14 @@ export function RouterProvider({ children }) {
   }, []);
 
   return (
-    <RouterContext.Provider value={{ pathname, navigate }}>
+    <RouterContext.Provider
+      value={{
+        pathname: loc.pathname,
+        search: loc.search,
+        hash: loc.hash,
+        navigate,
+      }}
+    >
       {children}
     </RouterContext.Provider>
   );

@@ -5,15 +5,10 @@ import { EDGE_KIND_META, STATUS_META } from "../../data/projectArchitectures";
 const CANVAS_W = 980;
 const CANVAS_H = 460;
 
-/**
- * Generates a smooth cubic Bezier curve between two node centers so edges never
- * look like rigid boxy boxes or overlapping straight lines.
- */
 function buildEdgePath(fromNode, toNode, edgeIndex = 0) {
   const dx = toNode.x - fromNode.x;
   const dy = toNode.y - fromNode.y;
 
-  // Slightly curve feedback loops (right-to-left edges) downward/upward for readability
   if (dx < -40) {
     const arcLift = dy >= 0 ? 78 : -78;
     const cx1 = fromNode.x - 40;
@@ -32,7 +27,6 @@ function buildEdgePath(fromNode, toNode, edgeIndex = 0) {
   const c2x = toNode.x - dx * 0.45;
   const c2y = toNode.y - dy * 0.08;
 
-  // Place label at curve parameter t (staggering fan-out diagonals slightly so pills never bunch)
   const isDiagonal = Math.abs(dy) >= 40 && Math.abs(dx) >= 40;
   const t = isDiagonal ? (edgeIndex % 2 === 0 ? 0.56 : 0.44) : 0.5;
   const u = 1 - t;
@@ -54,25 +48,22 @@ function buildEdgePath(fromNode, toNode, edgeIndex = 0) {
   };
 }
 
-/**
- * Subtle product-authentic background backdrop SVG motif inside the #08090B canvas.
- */
 function DomainMotif({ motif }) {
   return (
     <g opacity="0.22" pointerEvents="none" aria-hidden="true">
       {motif === "distributed" && (
         <>
-          <circle cx="490" cy="230" r="140" fill="none" stroke="#38BDF8" strokeWidth="1" strokeDasharray="4 6" />
-          <circle cx="490" cy="230" r="245" fill="none" stroke="#8B5CF6" strokeWidth="1" strokeDasharray="2 8" />
-          <circle cx="490" cy="230" r="350" fill="none" stroke="#262626" strokeWidth="1" />
+          <circle cx="490" cy="230" r="140" fill="none" stroke="var(--accent)" strokeWidth="1" strokeDasharray="4 6" />
+          <circle cx="490" cy="230" r="245" fill="none" stroke="var(--accent-violet)" strokeWidth="1" strokeDasharray="2 8" />
+          <circle cx="490" cy="230" r="350" fill="none" stroke="var(--arch-edge-muted)" strokeWidth="1" />
         </>
       )}
       {motif === "map" && (
         <>
-          <ellipse cx="490" cy="230" rx="340" ry="155" fill="none" stroke="#38BDF8" strokeWidth="1" strokeDasharray="5 7" />
-          <ellipse cx="490" cy="230" rx="220" ry="100" fill="none" stroke="#22C55E" strokeWidth="1" strokeDasharray="3 5" />
-          <line x1="120" y1="230" x2="860" y2="230" stroke="#262626" strokeWidth="1" strokeDasharray="2 6" />
-          <line x1="490" y1="45" x2="490" y2="415" stroke="#262626" strokeWidth="1" strokeDasharray="2 6" />
+          <ellipse cx="490" cy="230" rx="340" ry="155" fill="none" stroke="#10B981" strokeWidth="1" strokeDasharray="5 7" />
+          <ellipse cx="490" cy="230" rx="220" ry="100" fill="none" stroke="var(--accent)" strokeWidth="1" strokeDasharray="3 5" />
+          <line x1="120" y1="230" x2="860" y2="230" stroke="var(--arch-edge-muted)" strokeWidth="1" strokeDasharray="2 6" />
+          <line x1="490" y1="45" x2="490" y2="415" stroke="var(--arch-edge-muted)" strokeWidth="1" strokeDasharray="2 6" />
         </>
       )}
       {motif === "waveform" && (
@@ -88,7 +79,7 @@ function DomainMotif({ motif }) {
                 width="4"
                 height={h}
                 rx="2"
-                fill={idx % 3 === 0 ? "#8B5CF6" : "#38BDF8"}
+                fill={idx % 3 === 0 ? "var(--accent-violet)" : "var(--accent)"}
                 opacity="0.45"
               />
             );
@@ -97,7 +88,7 @@ function DomainMotif({ motif }) {
       )}
       {motif === "pipeline" && (
         <>
-          <rect x="44" y="42" width="892" height="376" rx="18" fill="none" stroke="#242834" strokeWidth="1" />
+          <rect x="44" y="42" width="892" height="376" rx="18" fill="none" stroke="var(--arch-edge-muted)" strokeWidth="1" />
           {Array.from({ length: 12 }).map((_, idx) => (
             <rect
               key={idx}
@@ -106,7 +97,7 @@ function DomainMotif({ motif }) {
               width="28"
               height="6"
               rx="3"
-              fill={idx % 2 === 0 ? "#38BDF8" : "#262626"}
+              fill={idx % 2 === 0 ? "var(--accent)" : "var(--arch-edge-muted)"}
               opacity="0.55"
             />
           ))}
@@ -117,11 +108,11 @@ function DomainMotif({ motif }) {
           <path
             d="M 80 390 Q 490 320 900 390"
             fill="none"
-            stroke="#38BDF8"
+            stroke="var(--accent)"
             strokeWidth="1"
             strokeDasharray="4 6"
           />
-          <circle cx="490" cy="230" r="190" fill="none" stroke="#242834" strokeWidth="1" />
+          <circle cx="490" cy="230" r="190" fill="none" stroke="var(--arch-edge-muted)" strokeWidth="1" />
         </>
       )}
     </g>
@@ -133,6 +124,7 @@ export default function ArchitectureCanvas({
   activeStep,
   selectedNodeId,
   onSelectNode,
+  accentColor,
   isFullscreen = false,
 }) {
   const prefersReducedMotion = useReducedMotion();
@@ -142,17 +134,16 @@ export default function ArchitectureCanvas({
 
   return (
     <div className="relative w-full">
-      {/* Desktop & Fullscreen Interactive Spatial Topology */}
+      {/* Desktop & Tablet Interactive Spatial Topology */}
       <div
-        className={`hidden md:block relative w-full overflow-hidden rounded-[18px] border border-[#242834] bg-[#08090B] ${
-          isFullscreen ? "min-h-[500px] lg:min-h-[540px]" : "min-h-[440px]"
+        className={`hidden md:block relative w-full overflow-hidden rounded-[18px] border border-[var(--arch-border)] bg-[var(--arch-canvas-bg)] ${
+          isFullscreen ? "min-h-[480px] lg:min-h-[520px]" : "min-h-[380px] xl:min-h-[420px]"
         }`}
       >
         <div
           className="relative w-full"
           style={{ aspectRatio: `${CANVAS_W} / ${CANVAS_H}` }}
         >
-          {/* SVG Directional Graph Layer */}
           <svg
             viewBox={`0 0 ${CANVAS_W} ${CANVAS_H}`}
             className="absolute inset-0 h-full w-full select-none"
@@ -183,7 +174,7 @@ export default function ArchitectureCanvas({
                 markerHeight="5"
                 orient="auto-start-reverse"
               >
-                <path d="M 0 1 L 8 5 L 0 9 z" fill="#4B5563" />
+                <path d="M 0 1 L 8 5 L 0 9 z" fill="var(--arch-edge-muted)" />
               </marker>
             </defs>
 
@@ -197,23 +188,21 @@ export default function ArchitectureCanvas({
               const { d, labelX, labelY } = buildEdgePath(fromNode, toNode, edgeIdx);
               const isActive = activeEdgeSet.has(edge.id);
               const meta = EDGE_KIND_META[edge.kind] || EDGE_KIND_META.core;
-              const strokeColor = isActive ? meta.color : "#323846";
+              const strokeColor = isActive ? meta.color : "var(--arch-edge-muted)";
 
               return (
                 <g key={edge.id}>
-                  {/* Base Curve */}
                   <path
                     d={d}
                     fill="none"
                     stroke={strokeColor}
                     strokeWidth={isActive ? 2.4 : 1.4}
                     strokeDasharray={edge.optional ? "5 5" : undefined}
-                    strokeOpacity={isActive ? 0.92 : 0.55}
+                    strokeOpacity={isActive ? 0.92 : 0.72}
                     markerEnd={isActive ? `url(#arrow-${edge.kind || "core"})` : "url(#arrow-muted)"}
                     style={{ transition: "stroke 220ms ease, stroke-opacity 220ms ease" }}
                   />
 
-                  {/* Animated directional pulse on active connections */}
                   {isActive && !prefersReducedMotion && (
                     <motion.path
                       d={d}
@@ -229,7 +218,6 @@ export default function ArchitectureCanvas({
                     />
                   )}
 
-                  {/* Edge label pill */}
                   {edge.label && (() => {
                     const pillW = Math.min(136, Math.max(64, Math.round(edge.label.length * 5.8 + 18)));
                     return (
@@ -240,15 +228,15 @@ export default function ArchitectureCanvas({
                           width={pillW}
                           height="20"
                           rx="6"
-                          fill="#0B0D12"
-                          stroke={isActive ? meta.color : "#232734"}
-                          strokeOpacity={isActive ? 0.55 : 0.8}
+                          fill="var(--arch-pill-bg)"
+                          stroke={isActive ? meta.color : "var(--arch-border)"}
+                          strokeOpacity={isActive ? 0.7 : 0.95}
                           strokeWidth="1"
                         />
                         <text
                           textAnchor="middle"
                           y="3.5"
-                          fill={isActive ? "#F5F5F5" : "#9CA3AF"}
+                          fill={isActive ? "var(--text-primary)" : "var(--arch-pill-text)"}
                           fontSize="10"
                           fontWeight={isActive ? "600" : "500"}
                           fontFamily="Inter, sans-serif"
@@ -279,39 +267,41 @@ export default function ArchitectureCanvas({
                 style={{
                   left: `${(node.x / CANVAS_W) * 100}%`,
                   top: `${(node.y / CANVAS_H) * 100}%`,
+                  borderColor: isSelected || isActiveInStep ? accentColor : undefined,
                 }}
-                className={`group absolute -translate-x-1/2 -translate-y-1/2 w-[134px] lg:w-[150px] rounded-[14px] border p-2.5 lg:p-3 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] ${
+                className={`group absolute -translate-x-1/2 -translate-y-1/2 rounded-[14px] border p-2 text-left transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
+                  isFullscreen ? "w-[144px] xl:w-[162px] p-2.5" : "w-[108px] xl:w-[124px]"
+                } ${
                   isSelected
-                    ? "z-20 bg-[#151B28] border-[#38BDF8] shadow-[0_0_0_1px_rgba(56,189,248,0.45),0_12px_30px_rgba(0,0,0,0.65)] scale-[1.03]"
+                    ? "z-20 bg-[var(--arch-surface-selected)] shadow-md scale-[1.03]"
                     : isActiveInStep
-                    ? "z-10 bg-[#11151E] border-[#38BDF8]/65 shadow-[0_10px_24px_rgba(0,0,0,0.55)]"
-                    : "z-10 bg-[#11151E]/95 border-[#262B38] hover:border-[#4B5563]"
+                    ? "z-10 bg-[var(--arch-surface)] shadow-sm"
+                    : "z-10 bg-[var(--arch-surface)] border-[var(--arch-border)] hover:border-[var(--border-strong)]"
                 }`}
               >
-                <div className="flex items-center justify-between gap-1.5 mb-1.5">
+                <div className="flex items-center justify-between gap-1 mb-1">
                   <span
-                    className="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9px] font-medium tracking-tight"
-                    style={{
-                      backgroundColor: statusStyle.bg,
-                      color: statusStyle.textColor,
-                      border: `1px solid ${statusStyle.border}`,
-                    }}
+                    className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-1.5 py-0.5 text-[9px] font-medium text-[var(--text-secondary)]"
                   >
                     <span
                       className="h-1.5 w-1.5 rounded-full shrink-0"
                       style={{ backgroundColor: statusStyle.dotColor }}
                     />
-                    <span className="truncate max-w-[82px]">{statusStyle.label}</span>
+                    <span className="truncate max-w-[74px]">{statusStyle.label}</span>
                   </span>
                   {isActiveInStep && (
-                    <CircleDot className="w-3 h-3 text-[#38BDF8] shrink-0" aria-hidden="true" />
+                    <CircleDot
+                      className="w-3 h-3 shrink-0"
+                      style={{ color: accentColor }}
+                      aria-hidden="true"
+                    />
                   )}
                 </div>
 
-                <div className="text-[12px] lg:text-[13px] font-semibold leading-snug text-[#F5F5F5] group-hover:text-white">
+                <div className="text-[11px] xl:text-[12px] font-semibold leading-snug text-[var(--text-primary)]">
                   {node.label}
                 </div>
-                <div className="mt-0.5 text-[11px] text-[#A1A1AA] truncate">
+                <div className="mt-0.5 text-[10px] text-[var(--text-muted)] truncate">
                   {node.sublabel}
                 </div>
               </button>
@@ -320,8 +310,8 @@ export default function ArchitectureCanvas({
         </div>
       </div>
 
-      {/* Mobile Compact Connected Flow Cards (< md) — Zero Horizontal Overflow */}
-      <div className="md:hidden rounded-[16px] border border-[#242834] bg-[#08090B] p-3.5 space-y-2.5">
+      {/* Mobile Compact Connected Flow (< md) — Readable, Zero Horizontal Overflow */}
+      <div className="md:hidden rounded-[16px] border border-[var(--arch-border)] bg-[var(--arch-canvas-bg)] p-3.5 space-y-2.5">
         {view.nodes.map((node, idx) => {
           const isSelected = selectedNodeId === node.id;
           const isActiveInStep = activeNodeSet.has(node.id);
@@ -334,24 +324,20 @@ export default function ArchitectureCanvas({
                 type="button"
                 onClick={() => onSelectNode(node.id)}
                 aria-pressed={isSelected}
+                style={
+                  isSelected || isActiveInStep ? { borderColor: accentColor } : undefined
+                }
                 className={`w-full rounded-[12px] border p-3 text-left transition-colors ${
                   isSelected
-                    ? "bg-[#151B28] border-[#38BDF8]"
-                    : isActiveInStep
-                    ? "bg-[#11151E] border-[#38BDF8]/60"
-                    : "bg-[#11151E] border-[#262B38]"
+                    ? "bg-[var(--arch-surface-selected)]"
+                    : "bg-[var(--arch-surface)] border-[var(--arch-border)]"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 mb-1">
-                  <span className="text-[11px] font-medium text-[#A1A1AA]">{node.role}</span>
-                  <span
-                    className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium"
-                    style={{
-                      backgroundColor: statusStyle.bg,
-                      color: statusStyle.textColor,
-                      border: `1px solid ${statusStyle.border}`,
-                    }}
-                  >
+                  <span className="text-[11px] font-medium text-[var(--text-muted)]">
+                    {node.role}
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
                     <span
                       className="h-1.5 w-1.5 rounded-full"
                       style={{ backgroundColor: statusStyle.dotColor }}
@@ -361,20 +347,28 @@ export default function ArchitectureCanvas({
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <div>
-                    <div className="text-sm font-semibold text-[#F5F5F5]">{node.label}</div>
-                    <div className="text-xs text-[#A1A1AA]">{node.sublabel} · {node.protocol}</div>
+                    <div className="text-sm font-semibold text-[var(--text-primary)]">
+                      {node.label}
+                    </div>
+                    <div className="text-xs text-[var(--text-secondary)]">
+                      {node.sublabel} · {node.protocol}
+                    </div>
                   </div>
                   <ArrowRight
-                    className={`w-4 h-4 shrink-0 ${
-                      isSelected ? "text-[#38BDF8]" : "text-[#52525B]"
-                    }`}
+                    className="w-4 h-4 shrink-0"
+                    style={{
+                      color: isSelected ? accentColor : "var(--text-muted)",
+                    }}
                   />
                 </div>
               </button>
 
               {idx < view.nodes.length - 1 && (
-                <div className="flex items-center gap-2 pl-4 text-[11px] text-[#71717A]">
-                  <ArrowDown className="w-3.5 h-3.5 text-[#38BDF8]/70 shrink-0" />
+                <div className="flex items-center gap-2 pl-4 text-xs text-[var(--text-muted)]">
+                  <ArrowDown
+                    className="w-3.5 h-3.5 shrink-0"
+                    style={{ color: accentColor }}
+                  />
                   <span>{nextEdge?.label || "Connects to next component"}</span>
                 </div>
               )}

@@ -18,11 +18,11 @@ import NodeInspector from "./NodeInspector";
 const VIEW_LABELS = {
   howItWorks: {
     label: "How It Works",
-    caption: "Customer journey without jargon",
+    caption: "Simple customer flow",
   },
   systemArchitecture: {
     label: "System Architecture",
-    caption: "Components, protocols & status",
+    caption: "Technical components & protocols",
   },
   deviceParticipation: {
     label: "NetShare Node (Android)",
@@ -30,7 +30,11 @@ const VIEW_LABELS = {
   },
 };
 
-export default function InsideTheProduct({ architecture, projectName }) {
+export default function InsideTheProduct({
+  architecture,
+  projectName,
+  accentColor = "var(--accent)",
+}) {
   const prefersReducedMotion = useReducedMotion();
   const availableViews = Object.keys(architecture?.views || {});
   const initialViewKey = availableViews.includes("howItWorks")
@@ -59,7 +63,6 @@ export default function InsideTheProduct({ architecture, projectName }) {
     currentView?.nodes?.[0] ||
     null;
 
-  // Auto-advance walkthrough when user clicks Play
   useEffect(() => {
     if (!isPlaying || steps.length <= 1) return undefined;
 
@@ -75,14 +78,10 @@ export default function InsideTheProduct({ architecture, projectName }) {
     return () => window.clearInterval(timer);
   }, [isPlaying, steps, prefersReducedMotion]);
 
-  // Close fullscreen modal cleanly via Escape
   useEffect(() => {
     if (!isFullscreen) return undefined;
-
     const handleKey = (e) => {
-      if (e.key === "Escape") {
-        setIsFullscreen(false);
-      }
+      if (e.key === "Escape") setIsFullscreen(false);
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
@@ -140,12 +139,10 @@ export default function InsideTheProduct({ architecture, projectName }) {
     }
   };
 
-  // Distinct edge kinds present in this view for clean legend
   const usedEdgeKinds = Array.from(
     new Set((currentView.edges || []).map((edge) => edge.kind || "core"))
   );
 
-  // Distinct non-implemented statuses present in this view
   const usedStatuses = Array.from(
     new Set((currentView.nodes || []).map((node) => node.status || "implemented"))
   );
@@ -154,17 +151,16 @@ export default function InsideTheProduct({ architecture, projectName }) {
     <div
       onKeyDown={handleContainerKeyDown}
       tabIndex={-1}
-      className={`rounded-[20px] border border-[#242424] bg-[#0A0A0C] p-4 sm:p-6 lg:p-7 space-y-5 outline-none ${
+      className={`rounded-[20px] border border-[var(--border-subtle)] bg-[var(--arch-shell-bg)] p-4 sm:p-6 space-y-5 outline-none ${
         fullscreenMode ? "max-w-[1280px] mx-auto w-full" : ""
       }`}
     >
-      {/* Top Toolbar: View Switcher + Actions */}
+      {/* Mode Switcher & Walkthrough Toolbar */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        {/* View Tabs */}
         <div
           role="tablist"
-          aria-label="Architecture visualization perspective"
-          className="inline-flex flex-wrap items-center gap-1.5 rounded-[14px] border border-[#242424] bg-[#050505] p-1"
+          aria-label="Architecture view mode"
+          className="inline-flex flex-wrap items-center gap-1.5 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1"
         >
           {availableViews.map((key) => {
             const meta = VIEW_LABELS[key] || { label: key };
@@ -176,10 +172,11 @@ export default function InsideTheProduct({ architecture, projectName }) {
                 role="tab"
                 aria-selected={active}
                 onClick={() => switchView(key)}
-                className={`rounded-[10px] px-3.5 py-2 text-xs sm:text-sm font-medium transition-all ${
+                style={active ? { borderColor: accentColor } : undefined}
+                className={`rounded-[9px] border px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-colors ${
                   active
-                    ? "bg-[#11151E] text-[#F5F5F5] border border-[#38BDF8]/40 shadow-sm"
-                    : "text-[#A1A1AA] hover:text-[#F5F5F5] border border-transparent"
+                    ? "bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xs"
+                    : "border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {meta.label}
@@ -188,14 +185,13 @@ export default function InsideTheProduct({ architecture, projectName }) {
           })}
         </div>
 
-        {/* Walkthrough & View Controls */}
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => goToStep(safeStepIndex - 1)}
             disabled={steps.length <= 1}
             aria-label="Previous walkthrough step"
-            className="inline-flex items-center gap-1 rounded-full border border-[#262B38] bg-[#11151E] px-3 py-1.5 text-xs font-medium text-[#D4D4D8] hover:border-[#38BDF8]/60 hover:text-white disabled:opacity-40 transition-colors"
+            className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] disabled:opacity-40 transition-colors"
           >
             <ChevronLeft className="w-3.5 h-3.5" />
             <span>Prev</span>
@@ -206,10 +202,15 @@ export default function InsideTheProduct({ architecture, projectName }) {
             onClick={() => setIsPlaying((prev) => !prev)}
             disabled={steps.length <= 1}
             aria-label={isPlaying ? "Pause walkthrough" : "Play walkthrough"}
+            style={
+              isPlaying
+                ? { borderColor: accentColor, color: accentColor }
+                : undefined
+            }
             className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
               isPlaying
-                ? "border-[#38BDF8] bg-[#38BDF8]/15 text-[#7DD3FC]"
-                : "border-[#262B38] bg-[#11151E] text-[#F5F5F5] hover:border-[#38BDF8]/60"
+                ? "bg-[var(--bg-elevated)]"
+                : "border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-primary)] hover:border-[var(--border-strong)]"
             }`}
           >
             {isPlaying ? (
@@ -230,7 +231,7 @@ export default function InsideTheProduct({ architecture, projectName }) {
             onClick={() => goToStep(safeStepIndex + 1)}
             disabled={steps.length <= 1}
             aria-label="Next walkthrough step"
-            className="inline-flex items-center gap-1 rounded-full border border-[#262B38] bg-[#11151E] px-3 py-1.5 text-xs font-medium text-[#D4D4D8] hover:border-[#38BDF8]/60 hover:text-white disabled:opacity-40 transition-colors"
+            className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] disabled:opacity-40 transition-colors"
           >
             <span>Next</span>
             <ChevronRight className="w-3.5 h-3.5" />
@@ -240,7 +241,7 @@ export default function InsideTheProduct({ architecture, projectName }) {
             type="button"
             onClick={handleReset}
             aria-label="Reset diagram walkthrough"
-            className="inline-flex items-center gap-1 rounded-full border border-[#262B38] bg-[#11151E] px-3 py-1.5 text-xs font-medium text-[#A1A1AA] hover:border-white/25 hover:text-white transition-colors"
+            className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] transition-colors"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Reset</span>
@@ -250,7 +251,7 @@ export default function InsideTheProduct({ architecture, projectName }) {
             type="button"
             onClick={() => setIsFullscreen((prev) => !prev)}
             aria-label={fullscreenMode ? "Exit fullscreen view" : "Expand architecture view"}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#262B38] bg-[#11151E] px-3 py-1.5 text-xs font-medium text-[#A1A1AA] hover:border-[#38BDF8]/60 hover:text-white transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] transition-colors"
           >
             {fullscreenMode ? (
               <>
@@ -267,19 +268,18 @@ export default function InsideTheProduct({ architecture, projectName }) {
         </div>
       </div>
 
-      {/* View Title & Legend */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-white/[0.06] pb-4">
+      {/* View Title & Flow Legend */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
         <div>
-          <h3 className="text-base sm:text-lg font-semibold text-[#F5F5F5]">
+          <h3 className="font-display text-lg font-bold text-[var(--text-primary)]">
             {currentView.title}
           </h3>
-          <p className="mt-1 text-xs sm:text-sm text-[#A1A1AA]">
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
             {currentView.subtitle}
           </p>
         </div>
 
-        {/* Compact Color Legend */}
-        <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#A1A1AA]">
+        <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--text-secondary)]">
           {usedEdgeKinds.map((kind) => {
             const meta = EDGE_KIND_META[kind];
             if (!meta) return null;
@@ -296,32 +296,35 @@ export default function InsideTheProduct({ architecture, projectName }) {
         </div>
       </div>
 
-      {/* Interactive Diagram Canvas */}
-      <ArchitectureCanvas
-        view={currentView}
-        activeStep={activeStep}
-        selectedNodeId={inspectedNode?.id}
-        onSelectNode={handleSelectNode}
-        isFullscreen={fullscreenMode}
-      />
+      {/* Desktop: Interactive Diagram (Left) + Component Explanation Side Panel (Right)
+          Mobile: Interactive Flow (Top) + Step/Inspector Explanation (Bottom) */}
+      <div className="grid gap-5 lg:grid-cols-12 items-start">
+        <div className="lg:col-span-8 space-y-4">
+          <ArchitectureCanvas
+            view={currentView}
+            activeStep={activeStep}
+            selectedNodeId={inspectedNode?.id}
+            onSelectNode={handleSelectNode}
+            accentColor={accentColor}
+            isFullscreen={fullscreenMode}
+          />
 
-      {/* Stepper Narrative + Single Component Inspector */}
-      <div className="grid gap-5 lg:grid-cols-12 items-stretch">
-        {/* Step-by-Step Walkthrough Card */}
-        <div className="lg:col-span-5 rounded-[18px] border border-[#242834] bg-[#11151E] p-5 sm:p-6 flex flex-col justify-between gap-4">
-          <div className="space-y-3">
+          {/* Compact Walkthrough Bar */}
+          <div className="rounded-[16px] border border-[var(--arch-border)] bg-[var(--arch-surface)] p-4 sm:p-5 space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#38BDF8]">
+              <span
+                className="text-xs font-semibold uppercase tracking-wider"
+                style={{ color: accentColor }}
+              >
                 Step {safeStepIndex + 1} of {steps.length}
               </span>
               {activeStep?.subtitle && (
-                <span className="text-[11px] text-[#71717A] truncate">
+                <span className="text-xs text-[var(--text-muted)] truncate">
                   {activeStep.subtitle}
                 </span>
               )}
             </div>
 
-            {/* Progress Dots */}
             <div className="flex items-center gap-1.5" role="group" aria-label="Walkthrough steps">
               {steps.map((step, idx) => (
                 <button
@@ -329,54 +332,60 @@ export default function InsideTheProduct({ architecture, projectName }) {
                   type="button"
                   onClick={() => goToStep(idx)}
                   aria-label={`Jump to step ${idx + 1}: ${step.title}`}
-                  className={`h-1.5 flex-1 rounded-full transition-all ${
+                  style={
                     idx === safeStepIndex
-                      ? "bg-[#38BDF8]"
+                      ? { backgroundColor: accentColor }
                       : idx < safeStepIndex
-                      ? "bg-[#38BDF8]/40"
-                      : "bg-[#262B38] hover:bg-[#3F475C]"
+                      ? { backgroundColor: accentColor, opacity: 0.45 }
+                      : undefined
+                  }
+                  className={`h-1.5 flex-1 rounded-full transition-all ${
+                    idx > safeStepIndex ? "bg-[var(--border-subtle)] hover:bg-[var(--border-strong)]" : ""
                   }`}
                 />
               ))}
             </div>
 
-            <h4 className="text-base sm:text-lg font-semibold text-[#F5F5F5]">
+            <h4 className="font-display text-base font-semibold text-[var(--text-primary)]">
               {activeStep?.title}
             </h4>
-            <p className="text-sm leading-relaxed text-[#A1A1AA]">
+            <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
               {activeStep?.description}
             </p>
-          </div>
 
-          {activeStep?.payloadExample && (
-            <div className="rounded-[12px] border border-[#232734] bg-[#08090B] px-3.5 py-2.5">
-              <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#71717A] mb-1">
-                <Info className="w-3 h-3 text-[#38BDF8]" />
-                <span>Illustrative Flow Sample (Local Simulation)</span>
+            {activeStep?.payloadExample && (
+              <div className="rounded-[10px] border border-[var(--border-subtle)] bg-[var(--arch-code-bg)] px-3.5 py-2.5">
+                <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1">
+                  <Info className="w-3 h-3" style={{ color: accentColor }} />
+                  <span>Illustrative Flow Sample (Local Simulation)</span>
+                </div>
+                <p className="text-xs font-mono text-[var(--arch-code-text)] break-words leading-relaxed">
+                  {activeStep.payloadExample}
+                </p>
               </div>
-              <p className="text-xs font-mono text-[#D4D4D8] break-words leading-relaxed">
-                {activeStep.payloadExample}
-              </p>
-            </div>
-          )}
+            )}
+          </div>
         </div>
 
-        {/* Focused Component Inspector */}
-        <div className="lg:col-span-7">
+        {/* Focused Component Explanation Beside Visualization (Desktop) / Below (Mobile) */}
+        <div className="lg:col-span-4">
           <NodeInspector
             node={inspectedNode}
             edges={currentView.edges}
             nodesById={nodesById}
             onSelectNode={handleSelectNode}
+            accentColor={accentColor}
           />
         </div>
       </div>
 
-      {/* Status Verification Legend Footer */}
+      {/* Verification Status Legend */}
       {usedStatuses.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-[11px] text-[#71717A]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-3 text-xs text-[var(--text-muted)]">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="font-medium text-[#A1A1AA]">Capability status:</span>
+            <span className="font-medium text-[var(--text-secondary)]">
+              Capability status:
+            </span>
             {usedStatuses.map((status) => {
               const s = STATUS_META[status];
               if (!s) return null;
@@ -398,52 +407,44 @@ export default function InsideTheProduct({ architecture, projectName }) {
   );
 
   return (
-    <section
-      aria-labelledby="inside-product-heading"
-      className="space-y-6"
-    >
-      {/* Section Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#38BDF8]">
-            {architecture.summary.eyebrow}
-          </p>
-          <h2
-            id="inside-product-heading"
-            className="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-[#F5F5F5]"
-          >
-            Inside the Product
-          </h2>
-          <p className="mt-2 max-w-2xl text-sm sm:text-base text-[#A1A1AA]">
-            Explore both the non-technical customer flow and the verified technical components behind {projectName}.
-          </p>
-        </div>
+    <section aria-labelledby="inside-product-heading" className="space-y-5">
+      <div>
+        <h2
+          id="inside-product-heading"
+          className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]"
+        >
+          Interactive Architecture
+        </h2>
+        <p className="mt-2 max-w-2xl text-base text-[var(--text-secondary)]">
+          Switch between the customer journey and verified technical implementation, then click any component to inspect its role.
+        </p>
       </div>
 
-      {/* Inline Interactive Shell */}
       {renderInteractiveShell(false)}
 
-      {/* Fullscreen Architecture Modal */}
       {isFullscreen && (
         <div
           role="dialog"
           aria-modal="true"
           aria-label={`${projectName} fullscreen architecture explorer`}
-          className="fixed inset-0 z-50 overflow-y-auto bg-[#050505]/95 backdrop-blur-md p-4 sm:p-6 lg:p-10"
+          className="fixed inset-0 z-50 overflow-y-auto bg-[var(--nav-bg)] backdrop-blur-md p-4 sm:p-6 lg:p-10"
         >
           <div className="max-w-[1280px] mx-auto mb-4 flex items-center justify-between gap-4">
             <div>
-              <p className="text-xs uppercase tracking-widest text-[#38BDF8]">
+              <p
+                className="text-xs font-semibold uppercase tracking-wider"
+                style={{ color: accentColor }}
+              >
                 Fullscreen Architecture View
               </p>
-              <h3 className="text-lg sm:text-xl font-semibold text-[#F5F5F5]">
+              <h3 className="font-display text-lg sm:text-xl font-bold text-[var(--text-primary)]">
                 {projectName}
               </h3>
             </div>
             <button
               type="button"
               onClick={() => setIsFullscreen(false)}
-              className="inline-flex items-center gap-2 rounded-full border border-[#262B38] bg-[#11151E] px-4 py-2 text-xs sm:text-sm font-medium text-[#F5F5F5] hover:border-[#38BDF8]/60 transition-colors"
+              className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-2 text-xs sm:text-sm font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors"
             >
               <X className="w-4 h-4" />
               <span>Close (Esc)</span>
