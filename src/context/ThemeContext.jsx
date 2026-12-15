@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { ThemeContext } from "./themeStore";
 
-const THEME_STORAGE_KEY = "portfolio-studio-theme";
+const THEME_STORAGE_KEY = "portfolio-theme-mode";
 
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(() => {
-    if (typeof window === "undefined") return "dark";
+    if (typeof window === "undefined") return "light";
     const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-    return saved === "light" || saved === "dark" ? saved : "dark";
+    return saved === "light" || saved === "dark" ? saved : "light";
   });
 
   useEffect(() => {
