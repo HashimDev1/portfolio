@@ -15,6 +15,7 @@ const INITIAL_FORM = {
   name: "",
   email: "",
   description: "",
+  website: "",
 };
 
 export default function Contact({ preselectedService, onClearService }) {
@@ -69,12 +70,8 @@ export default function Contact({ preselectedService, onClearService }) {
     setStatus("submitting");
     setServerMessage("");
 
-    const endpoint =
-      import.meta.env.VITE_CONTACT_ENDPOINT ||
-      `https://formsubmit.co/ajax/${siteConfig.email}`;
-
     try {
-      const response = await fetch(endpoint, {
+      const response = await fetch("/api/contact", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -83,29 +80,26 @@ export default function Contact({ preselectedService, onClearService }) {
         body: JSON.stringify({
           name: form.name.trim(),
           email: form.email.trim(),
-          serviceInterest: preselectedService || "General Inquiry",
           message: form.description.trim(),
-          _subject: `Portfolio Inquiry${preselectedService ? ` (${preselectedService})` : ""} from ${form.name.trim()}`,
-          _template: "table",
+          website: form.website,
+          serviceInterest: preselectedService || "",
         }),
       });
 
       const payload = await response.json().catch(() => ({}));
-      const accepted =
-        response.ok &&
-        payload.success !== false &&
-        payload.success !== "false";
 
-      if (!accepted) {
+      if (!response.ok || payload.ok === false) {
         throw new Error(
-          payload.message ||
-            "The form service could not deliver this request right now."
+          payload.error ||
+            payload.message ||
+            "Unable to deliver this inquiry right now."
         );
       }
 
       setStatus("success");
       setServerMessage(
-        "Your message has been sent. I respond personally within one business day."
+        payload.message ||
+          "Your message has been sent. I respond personally within one business day."
       );
       setForm(INITIAL_FORM);
       setErrors({});
@@ -176,8 +170,34 @@ export default function Contact({ preselectedService, onClearService }) {
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="studio-card p-6 sm:p-8"
+              className="studio-card relative p-6 sm:p-8"
             >
+              {/* Hidden honeypot input for automated bot filtering */}
+              <div
+                aria-hidden="true"
+                style={{
+                  position: "absolute",
+                  left: "-9999px",
+                  width: "1px",
+                  height: "1px",
+                  overflow: "hidden",
+                  opacity: 0,
+                  pointerEvents: "none",
+                }}
+              >
+                <label htmlFor="contact-website">Website</label>
+                <input
+                  id="contact-website"
+                  name="website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={form.website}
+                  onChange={(e) =>
+                    setForm({ ...form, website: e.target.value })
+                  }
+                />
+              </div>
               {preselectedService && (
                 <div className="mb-5 flex items-center justify-between gap-2 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2 text-sm text-[var(--text-secondary)]">
                   <span>
@@ -221,7 +241,9 @@ export default function Contact({ preselectedService, onClearService }) {
                     className={inputClasses}
                   />
                   {errors.name && (
-                    <p className="mt-1.5 text-xs text-rose-400">{errors.name}</p>
+                    <p className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">
+                      {errors.name}
+                    </p>
                   )}
                 </div>
 
@@ -246,7 +268,9 @@ export default function Contact({ preselectedService, onClearService }) {
                     className={inputClasses}
                   />
                   {errors.email && (
-                    <p className="mt-1.5 text-xs text-rose-400">{errors.email}</p>
+                    <p className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">
+                      {errors.email}
+                    </p>
                   )}
                 </div>
               </div>
@@ -273,7 +297,7 @@ export default function Contact({ preselectedService, onClearService }) {
                   className={`${inputClasses} resize-y`}
                 />
                 {errors.description && (
-                  <p className="mt-1.5 text-xs text-rose-400">
+                  <p className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">
                     {errors.description}
                   </p>
                 )}
@@ -282,7 +306,7 @@ export default function Contact({ preselectedService, onClearService }) {
               {status === "success" && (
                 <div
                   role="status"
-                  className="mt-5 flex items-start gap-3 rounded-[12px] border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-300"
+                  className="mt-5 flex items-start gap-3 rounded-[12px] border border-emerald-500/35 bg-emerald-500/10 p-4 text-sm text-emerald-700 dark:text-emerald-300"
                 >
                   <CheckCircle2 size={18} className="mt-0.5 shrink-0" />
                   <p>{serverMessage}</p>
@@ -292,7 +316,7 @@ export default function Contact({ preselectedService, onClearService }) {
               {status === "error" && (
                 <div
                   role="alert"
-                  className="mt-5 space-y-3 rounded-[12px] border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-300"
+                  className="mt-5 space-y-3 rounded-[12px] border border-rose-500/35 bg-rose-500/10 p-4 text-sm text-rose-700 dark:text-rose-300"
                 >
                   <div className="flex items-start gap-3">
                     <AlertCircle size={18} className="mt-0.5 shrink-0" />
@@ -301,7 +325,7 @@ export default function Contact({ preselectedService, onClearService }) {
                   <div className="pl-7">
                     <a
                       href={buildMailtoHref()}
-                      className="inline-flex items-center gap-1.5 rounded-[8px] border border-rose-400/30 bg-rose-500/15 px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-rose-500/25"
+                      className="inline-flex items-center gap-1.5 rounded-[8px] border border-rose-500/30 bg-rose-500/15 px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-rose-500/25"
                     >
                       Open in Email App
                       <ExternalLink size={13} />
