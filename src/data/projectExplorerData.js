@@ -123,12 +123,31 @@ export const projectExplorerData = {
     },
     tourGallery: [
       {
-        src: "/projects/agrirent.webp",
-        title: "AgriRent Live Marketplace",
+        src: "/projects/agrirent-hero.webp",
+        title: "AgriRent Marketplace Landing",
         description:
-          "Equipment discovery interface organizing regional agricultural machinery categories, rental rates, and owner booking portals.",
+          "Customer storefront introducing verified regional machinery owners, transparent daily rental pricing, and direct booking approvals.",
+      },
+      {
+        src: "/projects/agrirent-categories.webp",
+        title: "Machinery Categories & Fleet",
+        description:
+          "Categorized seasonal fleet catalog covering Tractors, Harvesters, Cultivators, Ploughs, Seed Drills, Sprayers, and Water Pumps.",
+      },
+      {
+        src: "/projects/agrirent-workflow.webp",
+        title: "Three-Step Rental Workflow",
+        description:
+          "Customer journey guiding farmers from searching machinery and conflict-checked booking requests to pickup and post-return reviews.",
+      },
+      {
+        src: "/projects/agrirent-equipment-detail.webp",
+        title: "Equipment Details & Schedule Request",
+        description:
+          "Verified equipment page showing daily rental rates, security deposit terms, owner details, city location, and live booking trigger.",
       },
     ],
+    autoAdvanceMs: 1000,
   },
 
   "voiceforge-studio": {
@@ -159,12 +178,37 @@ export const projectExplorerData = {
     },
     tourGallery: [
       {
-        src: "/projects/voiceforge.webp",
-        title: "VoiceForge Production Studio",
+        src: "/projects/voiceforge-hub.webp",
+        title: "Core Services Hub",
         description:
-          "Interactive browser studio showing segmented script chunks, inline voice settings, individual clip controls, and export options.",
+          "Studio launcher organizing Caption Studio, AI Metadata Cleaner, Clone Voice, Open-Source TTS, Fish Audio Studio, Voice Translator, and Script Studio.",
+      },
+      {
+        src: "/projects/voiceforge-script-studio.webp",
+        title: "Script Studio & Speech Controls",
+        description:
+          "Long-form narration workspace featuring genre presets, speech direction tags, multi-take versioning, speed pacing, and MP3/WAV export.",
+      },
+      {
+        src: "/projects/voiceforge-caption-studio.webp",
+        title: "Caption Studio",
+        description:
+          "Automated video captioning workflow pairing 86 preset cinematic typography looks with alignment, sizing, and motion styling controls.",
+      },
+      {
+        src: "/projects/voiceforge-clone-voice.webp",
+        title: "Clone Voice Studio",
+        description:
+          "Neural voice cloning workspace with saved character voice profiles, quick language testing samples, and offline character speech preview.",
+      },
+      {
+        src: "/projects/voiceforge-metadata-cleaner.webp",
+        title: "AI Metadata Cleaner",
+        description:
+          "Client-side provenance utility removing EXIF, IPTC, XMP tags, and C2PA manifests locally across video, audio, and image files.",
       },
     ],
+    autoAdvanceMs: 1000,
   },
 
   "vidforge-media-app": {

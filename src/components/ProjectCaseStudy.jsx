@@ -1,53 +1,18 @@
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, ArrowUpRight, Smartphone } from "lucide-react";
-import { FaGithub } from "react-icons/fa";
+import { ArrowLeft, ArrowUpRight, Layers, Smartphone } from "lucide-react";
 import { allCaseStudies } from "../data/portfolioData";
-import { projectArchitectures } from "../data/projectArchitectures";
 import { projectExplorerData } from "../data/projectExplorerData";
 import { useRouter } from "../context/routerStore";
 import { useTheme } from "../context/themeStore";
-import ExplorerTabs from "./explorer/ExplorerTabs";
+import HeroMediaViewer from "./explorer/HeroMediaViewer";
 import OverviewTab from "./explorer/OverviewTab";
-import ProductTourTab from "./explorer/ProductTourTab";
-import EngineeringTab from "./explorer/EngineeringTab";
 import ProjectNavigation from "./explorer/ProjectNavigation";
-import InsideTheProduct from "./architecture/InsideTheProduct";
-
-const EXPLORER_TABS = [
-  { id: "overview", label: "Overview" },
-  { id: "tour", label: "Product Tour" },
-  { id: "architecture", label: "Architecture" },
-  { id: "engineering", label: "Engineering" },
-];
-
-const TAB_ALIASES = {
-  overview: "overview",
-  tour: "tour",
-  "product-tour": "tour",
-  producttour: "tour",
-  architecture: "architecture",
-  engineering: "engineering",
-};
-
-function resolveActiveTab(search, hash) {
-  const params = new URLSearchParams(search || "");
-  const queryTab = (params.get("tab") || "").toLowerCase();
-  if (TAB_ALIASES[queryTab]) return TAB_ALIASES[queryTab];
-
-  const cleanHash = (hash || "").replace(/^#/, "").toLowerCase();
-  if (TAB_ALIASES[cleanHash]) return TAB_ALIASES[cleanHash];
-
-  return "overview";
-}
 
 export default function ProjectCaseStudy({ slug }) {
-  const { search, hash, navigate } = useRouter();
+  const { navigate } = useRouter();
   const { theme } = useTheme();
-  const prefersReduced = useReducedMotion();
 
   const projectIndex = allCaseStudies.findIndex((p) => p.slug === slug);
   const project = allCaseStudies[projectIndex];
-  const architecture = projectArchitectures[slug];
   const explorer = projectExplorerData[slug];
 
   if (!project) {
@@ -72,29 +37,19 @@ export default function ProjectCaseStudy({ slug }) {
     allCaseStudies[(projectIndex - 1 + allCaseStudies.length) % allCaseStudies.length];
   const nextProject = allCaseStudies[(projectIndex + 1) % allCaseStudies.length];
 
-  const activeTab = resolveActiveTab(search, hash);
   const accentColor =
     theme === "light"
       ? explorer?.accent?.light || "var(--accent)"
       : explorer?.accent?.dark || "var(--accent)";
-
-  const handleTabChange = (nextTabId) => {
-    const targetUrl =
-      nextTabId === "overview"
-        ? `/work/${slug}`
-        : `/work/${slug}?tab=${nextTabId}`;
-    navigate(targetUrl, { replace: true, preserveScroll: true });
-  };
 
   const heroImageSrc =
     project.image || explorer?.tourGallery?.[0]?.src || null;
 
   return (
     <main className="bg-[var(--bg-main)] text-[var(--text-primary)]">
-      {/* Compact Product Explorer Hero */}
-      <header className="pt-6 pb-10 sm:pt-10 sm:pb-12">
+      {/* Compact Product Hero */}
+      <header className="border-b border-[var(--border-subtle)] pt-6 pb-12 sm:pt-10 sm:pb-14">
         <div className="container-studio space-y-8">
-          {/* Compact Back Navigation */}
           <div>
             <button
               type="button"
@@ -106,9 +61,8 @@ export default function ProjectCaseStudy({ slug }) {
             </button>
           </div>
 
-          {/* Balanced Two-Column Intro */}
           <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
-            <div className="lg:col-span-5 space-y-4">
+            <div className="min-w-0 lg:col-span-5 space-y-4">
               <p
                 className="text-sm font-semibold"
                 style={{ color: accentColor }}
@@ -130,45 +84,31 @@ export default function ProjectCaseStudy({ slug }) {
                 {explorer?.heroDescription || project.shortDescription}
               </p>
 
-              {(project.liveUrl || project.githubUrl) && (
+              {project.liveUrl && (
                 <div className="flex flex-wrap items-center gap-3 pt-2">
-                  {project.liveUrl && (
-                    <a
-                      href={project.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex h-11 items-center gap-2 rounded-[10px] bg-[var(--text-primary)] px-5 text-sm font-semibold text-[var(--bg-main)] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-                    >
-                      <span>Live Website</span>
-                      <ArrowUpRight size={15} />
-                    </a>
-                  )}
-
-                  {project.githubUrl && (
-                    <a
-                      href={project.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex h-11 items-center gap-2 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-5 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-                    >
-                      <FaGithub size={16} />
-                      <span>Source Code</span>
-                    </a>
-                  )}
+                  <a
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-11 items-center gap-2 rounded-[10px] bg-[var(--text-primary)] px-5 text-sm font-semibold text-[var(--bg-main)] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                  >
+                    <span>Live Website</span>
+                    <ArrowUpRight size={15} />
+                  </a>
                 </div>
               )}
             </div>
 
-            {/* Right Product Visual */}
-            <div className="lg:col-span-7">
+            <div className="min-w-0 lg:col-span-7">
               {heroImageSrc ? (
-                <div className="overflow-hidden rounded-[18px] border border-[var(--border-subtle)] bg-[#08090B]">
-                  <img
-                    src={heroImageSrc}
-                    alt={`${project.name} preview`}
-                    className="aspect-[16/10] w-full object-cover object-top"
-                  />
-                </div>
+                <HeroMediaViewer
+                  key={`hero-media-${slug}`}
+                  projectName={project.name}
+                  fallbackImage={heroImageSrc}
+                  gallery={explorer?.tourGallery || []}
+                  autoAdvanceMs={explorer?.autoAdvanceMs || null}
+                  accentColor={accentColor}
+                />
               ) : (
                 <div className="studio-card flex aspect-[16/10] w-full flex-col justify-between p-6 sm:p-8 bg-[var(--bg-elevated)]">
                   <div className="flex items-center justify-between">
@@ -210,63 +150,73 @@ export default function ProjectCaseStudy({ slug }) {
         </div>
       </header>
 
-      {/* Persistent Four-Tab Navigation Bar */}
-      <ExplorerTabs
-        tabs={EXPLORER_TABS}
-        activeTab={activeTab}
-        onChangeTab={handleTabChange}
-        accentColor={accentColor}
-      />
+      {/* Product Overview & Technologies Used */}
+      <section className="py-12 sm:py-16">
+        <div className="container-studio space-y-12">
+          <OverviewTab explorer={explorer} accentColor={accentColor} />
 
-      {/* Selected Tab Content Only */}
-      <section className="py-10 sm:py-14">
-        <div className="container-studio">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={`${slug}-${activeTab}`}
-              id={`explorer-panel-${activeTab}`}
-              role="tabpanel"
-              aria-labelledby={`explorer-tab-${activeTab}`}
-              initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={prefersReduced ? { opacity: 1 } : { opacity: 0, y: -6 }}
-              transition={{ duration: prefersReduced ? 0.01 : 0.2 }}
-            >
-              {activeTab === "overview" && (
-                <OverviewTab explorer={explorer} accentColor={accentColor} />
+          {/* Technologies Used to Build This Project */}
+          <div className="grid gap-10 border-t border-[var(--border-subtle)] pt-12 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-6 space-y-4">
+              <div className="flex items-center gap-2">
+                <Layers size={18} style={{ color: accentColor }} />
+                <h2 className="font-display text-2xl sm:text-[1.75rem] font-bold text-[var(--text-primary)]">
+                  Technologies Used
+                </h2>
+              </div>
+
+              {project.architecture && (
+                <p className="text-base leading-7 text-[var(--text-secondary)]">
+                  {project.architecture}
+                </p>
               )}
 
-              {activeTab === "tour" && (
-                <ProductTourTab
-                  projectName={project.name}
-                  gallery={explorer?.tourGallery || []}
-                  accentColor={accentColor}
-                  onGoToArchitecture={() => handleTabChange("architecture")}
-                />
+              {project.techStack?.length > 0 && (
+                <div className="flex flex-wrap gap-2.5 pt-2">
+                  {project.techStack.map((tech) => (
+                    <span
+                      key={tech}
+                      className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-1.5 text-sm font-medium text-[var(--text-primary)]"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="h-1.5 w-1.5 rounded-full"
+                        style={{ backgroundColor: accentColor }}
+                      />
+                      {tech}
+                    </span>
+                  ))}
+                </div>
               )}
+            </div>
 
-              {activeTab === "architecture" && architecture && (
-                <InsideTheProduct
-                  key={`viz-${slug}`}
-                  architecture={architecture}
-                  projectName={project.name}
-                  accentColor={accentColor}
-                />
-              )}
-
-              {activeTab === "engineering" && (
-                <EngineeringTab
-                  project={project}
-                  decisions={architecture?.engineeringDecisions || []}
-                  accentColor={accentColor}
-                />
-              )}
-            </motion.div>
-          </AnimatePresence>
+            {project.contribution?.length > 0 && (
+              <div className="lg:col-span-6 space-y-4 lg:border-l lg:border-[var(--border-subtle)] lg:pl-10">
+                <h2 className="font-display text-2xl sm:text-[1.75rem] font-bold text-[var(--text-primary)]">
+                  What Was Built
+                </h2>
+                <ul className="space-y-3 text-base leading-7 text-[var(--text-secondary)]">
+                  {(Array.isArray(project.contribution)
+                    ? project.contribution
+                    : [project.contribution]
+                  ).map((item, idx) => (
+                    <li key={idx} className="flex items-start gap-3">
+                      <span
+                        aria-hidden="true"
+                        className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full"
+                        style={{ backgroundColor: accentColor }}
+                      />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
         </div>
       </section>
 
-      {/* Bottom Compact Contact CTA & Prev/Next Project Switcher */}
+      {/* Compact Contact CTA & Prev/Next Project Navigation */}
       <ProjectNavigation
         prevProject={prevProject}
         nextProject={nextProject}

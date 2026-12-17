@@ -15,6 +15,53 @@ function sanitizeHeaderValue(value) {
   return String(value).replace(/[\r\n]+/g, " ").trim();
 }
 
+async function sendViaGmailWithFallback({ smtpUser, smtpPass, mailOptions }) {
+  const configs = [
+    {
+      host: "smtp.gmail.com",
+      port: 465,
+      secure: true,
+      auth: { user: smtpUser, pass: smtpPass },
+      connectionTimeout: 6000,
+      greetingTimeout: 6000,
+      socketTimeout: 8000,
+      dnsTimeout: 4000,
+    },
+    {
+      host: "smtp.gmail.com",
+      port: 587,
+      secure: false,
+      requireTLS: true,
+      auth: { user: smtpUser, pass: smtpPass },
+      connectionTimeout: 5000,
+      greetingTimeout: 5000,
+      socketTimeout: 7000,
+      dnsTimeout: 4000,
+    },
+  ];
+
+  let lastError;
+  for (const transportConfig of configs) {
+    const transporter = nodemailer.createTransport(transportConfig);
+    try {
+      await transporter.sendMail(mailOptions);
+      return;
+    } catch (err) {
+      lastError = err;
+      const code = err?.code || "";
+      const isNetworkIssue =
+        code === "ETIMEDOUT" ||
+        code === "ESOCKET" ||
+        code === "ECONNREFUSED" ||
+        code === "ENETUNREACH";
+      if (!isNetworkIssue) {
+        throw err;
+      }
+    }
+  }
+  throw lastError;
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
@@ -73,14 +120,6 @@ export default async function handler(req, res) {
   }
 
   try {
-    const transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: {
-        user: smtpUser,
-        pass: smtpPass,
-      },
-    });
-
     const plainLines = [
       `New Project Inquiry from ${cleanName}`,
       "",
@@ -105,13 +144,17 @@ export default async function handler(req, res) {
       </div>
     `;
 
-    await transporter.sendMail({
-      from: `"Portfolio Contact" <${smtpUser}>`,
-      to: receiverEmail,
-      replyTo: cleanEmail,
-      subject: `New Project Inquiry from ${cleanName}`,
-      text: plainLines.join("\n"),
-      html: htmlBody,
+    await sendViaGmailWithFallback({
+      smtpUser,
+      smtpPass,
+      mailOptions: {
+        from: `"Portfolio Contact" <${smtpUser}>`,
+        to: receiverEmail,
+        replyTo: cleanEmail,
+        subject: `New Project Inquiry from ${cleanName}`,
+        text: plainLines.join("\n"),
+        html: htmlBody,
+      },
     });
 
     return res.status(200).json({
@@ -119,7 +162,7 @@ export default async function handler(req, res) {
       message: "Your inquiry has been sent. I respond within one business day.",
     });
   } catch (err) {
-    console.error("Failed to send contact email:", err?.message || err);
+    console.error("Failed to send contact email:", err?.code || "", err?.message || err);
     return res.status(500).json({
       ok: false,
       error: "Failed to send inquiry right now. Please try again or email directly.",

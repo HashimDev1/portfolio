@@ -5,6 +5,8 @@ import {
   ArrowRight,
   Layers,
   Maximize2,
+  Pause,
+  Play,
   Smartphone,
   X,
 } from "lucide-react";
@@ -12,13 +14,37 @@ import {
 export default function ProductTourTab({
   projectName,
   gallery = [],
+  autoAdvanceMs = null,
   accentColor,
   onGoToArchitecture,
 }) {
   const prefersReduced = useReducedMotion();
   const [activeIndex, setActiveIndex] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(
+    Boolean(autoAdvanceMs) && gallery.length > 1
+  );
+  const [isHovered, setIsHovered] = useState(false);
   const touchStartRef = useRef(null);
+
+  useEffect(() => {
+    if (
+      !autoAdvanceMs ||
+      !isPlaying ||
+      isHovered ||
+      isFullscreen ||
+      prefersReduced ||
+      gallery.length <= 1
+    ) {
+      return undefined;
+    }
+
+    const timer = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % gallery.length);
+    }, autoAdvanceMs);
+
+    return () => window.clearInterval(timer);
+  }, [autoAdvanceMs, isPlaying, isHovered, isFullscreen, prefersReduced, gallery.length]);
 
   useEffect(() => {
     if (!isFullscreen) return undefined;
@@ -63,11 +89,13 @@ export default function ProductTourTab({
 
   const handlePrev = () => {
     if (total <= 1) return;
+    setIsPlaying(false);
     setActiveIndex((prev) => (prev - 1 + total) % total);
   };
 
   const handleNext = () => {
     if (total <= 1) return;
+    setIsPlaying(false);
     setActiveIndex((prev) => (prev + 1) % total);
   };
 
@@ -106,6 +134,8 @@ export default function ProductTourTab({
     >
       {/* Large Single Focused Stage */}
       <div
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         className="studio-card touch-pan-y overflow-hidden"
@@ -120,7 +150,7 @@ export default function ProductTourTab({
               initial={prefersReduced ? { opacity: 1 } : { opacity: 0.25 }}
               animate={{ opacity: 1 }}
               exit={prefersReduced ? { opacity: 1 } : { opacity: 0.25 }}
-              transition={{ duration: prefersReduced ? 0.01 : 0.22 }}
+              transition={{ duration: prefersReduced ? 0.01 : 0.16 }}
               className="h-full w-full object-contain"
             />
           </AnimatePresence>
@@ -161,6 +191,16 @@ export default function ProductTourTab({
 
             {total > 1 && (
               <div className="flex items-center gap-2">
+                {autoAdvanceMs && (
+                  <button
+                    type="button"
+                    onClick={() => setIsPlaying((v) => !v)}
+                    aria-label={isPlaying ? "Pause tour slideshow" : "Play tour slideshow"}
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                  >
+                    {isPlaying ? <Pause size={15} /> : <Play size={15} />}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={handlePrev}
@@ -198,7 +238,10 @@ export default function ProductTourTab({
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setActiveIndex(idx)}
+                onClick={() => {
+                  setIsPlaying(false);
+                  setActiveIndex(idx);
+                }}
                 className={`rounded-full border px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
                   active
                     ? "bg-[var(--bg-card)] text-[var(--text-primary)]"

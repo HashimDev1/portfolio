@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { ChevronDown, ChevronUp, Layers } from "lucide-react";
-import { FaGithub } from "react-icons/fa";
 import EngineeringDecisions from "../architecture/EngineeringDecisions";
 
 export default function EngineeringTab({
@@ -72,20 +71,8 @@ export default function EngineeringTab({
               </p>
             )}
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              {project.githubUrl && (
-                <a
-                  href={project.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex h-10 items-center gap-2 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)]"
-                >
-                  <FaGithub size={16} />
-                  <span>Inspect Source Code</span>
-                </a>
-              )}
-
-              {project.features?.length > 0 && (
+            {project.features?.length > 0 && (
+              <div className="flex flex-wrap items-center gap-3 pt-1">
                 <button
                   type="button"
                   onClick={() => setShowVerifiedScope((v) => !v)}
@@ -103,8 +90,8 @@ export default function EngineeringTab({
                     <ChevronDown size={15} />
                   )}
                 </button>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         </div>
 

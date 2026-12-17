@@ -70,6 +70,9 @@ export default function Contact({ preselectedService, onClearService }) {
     setStatus("submitting");
     setServerMessage("");
 
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 15000);
+
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
@@ -84,11 +87,19 @@ export default function Contact({ preselectedService, onClearService }) {
           website: form.website,
           serviceInterest: preselectedService || "",
         }),
+        signal: controller.signal,
       });
+
+      const contentType = response.headers.get("content-type") || "";
+      if (!contentType.includes("application/json")) {
+        throw new Error(
+          "Contact API is unavailable right now. Please email me directly below."
+        );
+      }
 
       const payload = await response.json().catch(() => ({}));
 
-      if (!response.ok || payload.ok === false) {
+      if (!response.ok || payload.ok !== true) {
         throw new Error(
           payload.error ||
             payload.message ||
@@ -106,9 +117,13 @@ export default function Contact({ preselectedService, onClearService }) {
     } catch (err) {
       setStatus("error");
       setServerMessage(
-        err?.message ||
-          "Unable to submit through the form right now. Please email me directly below."
+        err?.name === "AbortError"
+          ? "Request timed out while sending. Please try again or email me directly below."
+          : err?.message ||
+              "Unable to submit through the form right now. Please email me directly below."
       );
+    } finally {
+      window.clearTimeout(timeoutId);
     }
   };
 

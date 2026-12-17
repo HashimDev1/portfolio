@@ -48,7 +48,6 @@ export const projects = [
       "A platform designed to help businesses test website accessibility, monitor performance and understand online experiences across different locations.",
     image: "/projects/netshare-landing.webp",
     liveUrl: "https://netshare-kohl.vercel.app",
-    githubUrl: "https://github.com/HashimDev1/netshare",
     overview:
       "NetShare connects organizations that need real-world website checks across regions with participating Android node owners who share unused bandwidth under explicit daily limits. Every task is domain-validated, dispatched over encrypted WebRTC DataChannels, and settled through a double-entry credit ledger.",
     challenge:
@@ -127,7 +126,6 @@ export const projects = [
       "Connecting customers with repair professionals through an easier, more transparent service process.",
     image: "/projects/repair-marketplace.webp",
     liveUrl: null,
-    githubUrl: "https://github.com/HashimDev1/repair-system",
     overview:
       "Smart Repair Marketplace gives homeowners and device owners a structured way to post repair requests with photos and budgets while allowing local technicians to browse open jobs and submit competitive offers. Alongside the MERN web application, a Flutter mobile companion integrates Gemini 1.5 Flash to help estimate repair categories and price ranges.",
     challenge:
@@ -182,7 +180,6 @@ export const projects = [
       "Helping farmers access agricultural machinery without the cost of purchasing expensive equipment.",
     image: "/projects/agrirent.webp",
     liveUrl: "https://agrirent-x6w8.onrender.com",
-    githubUrl: "https://github.com/HashimDev1/AgriRent",
     overview:
       "AgriRent is a full-stack equipment rental marketplace connecting farmers with nearby verified owners of tractors, harvesters, seed drills, and water pumps at transparent daily rates.",
     challenge:
@@ -235,7 +232,6 @@ export const projects = [
       "Simplifying long-form voiceover production and audio workflows for content creators.",
     image: "/projects/voiceforge.webp",
     liveUrl: "https://voiceforge-cl1w.onrender.com",
-    githubUrl: "https://github.com/HashimDev1/VoiceForge",
     overview:
       "VoiceForge Studio turns long documentary and video scripts into structured, chapter-grouped narration clips. Creators can edit individual lines, regenerate specific clips, and export merged master MP3 files or CapCut-ready ZIP archives.",
     challenge:
@@ -288,7 +284,6 @@ export const projects = [
       "Making video and audio processing simpler through an accessible online workspace.",
     image: "/projects/vidforge.webp",
     liveUrl: "https://youtube-videos-downloader-tool.onrender.com",
-    githubUrl: "https://github.com/HashimDev1/YouTube-Videos-Downloader-Tool",
     overview:
       "VidForge gives users a clean browser workspace to inspect video details, choose MP4 video or MP3 audio formats across available resolutions, queue concurrent jobs, and split long videos into smaller ZIP-packaged segments.",
     challenge:
