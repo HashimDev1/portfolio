@@ -62,7 +62,8 @@ function PdfCanvasPage({ pdfDoc, pageNumber, containerWidth, zoom }) {
         canvas.width = Math.ceil(viewport.width);
         canvas.height = Math.ceil(viewport.height);
         canvas.style.width = `${Math.round(targetCssWidth)}px`;
-        canvas.style.height = `${displayHeight}px`;
+        canvas.style.height = zoom <= 1 ? "auto" : `${displayHeight}px`;
+        canvas.style.maxWidth = zoom <= 1 ? "100%" : "none";
 
         const context = canvas.getContext("2d", { alpha: false });
         if (!context) return;
@@ -103,9 +104,9 @@ function PdfCanvasPage({ pdfDoc, pageNumber, containerWidth, zoom }) {
 
   return (
     <div
-      className={`relative mx-auto w-fit max-w-none overflow-hidden rounded-[6px] border border-black/10 bg-white shadow-sm ${
-        !rendered ? "min-h-[260px] min-w-[260px]" : ""
-      }`}
+      className={`relative mx-auto overflow-hidden rounded-[6px] border border-black/10 bg-white shadow-sm ${
+        zoom <= 1 ? "w-full max-w-full" : "w-fit max-w-none"
+      } ${!rendered ? "min-h-[260px]" : ""}`}
     >
       {!rendered && (
         <div className="absolute inset-0 flex items-center justify-center bg-white text-neutral-500">
@@ -115,7 +116,7 @@ function PdfCanvasPage({ pdfDoc, pageNumber, containerWidth, zoom }) {
       <canvas
         ref={canvasRef}
         aria-label={`Page ${pageNumber}`}
-        className={`block ${rendered ? "opacity-100" : "opacity-0"}`}
+        className={`block mx-auto ${rendered ? "opacity-100" : "opacity-0"}`}
       />
     </div>
   );
@@ -148,6 +149,7 @@ export default function PdfResourceViewer({
   });
   const [zoom, setZoom] = useState(1);
   const [containerWidth, setContainerWidth] = useState(0);
+  const cardRef = useRef(null);
   const viewerRef = useRef(null);
 
   // 1. Verify resource exists and is actually a PDF (avoids SPA HTML fallback).
@@ -182,19 +184,30 @@ export default function PdfResourceViewer({
     ? checkResult.status
     : "loading";
 
-  // 2. Measure available container width so PDF pages fit cleanly on mobile.
+  // 2. Measure the outer card width (not the scrollable inner canvas area)
+  // and ignore small scrollbar jitter to prevent ResizeObserver auto-zoom loops.
   useEffect(() => {
     if (status !== "ready") return undefined;
+    const card = cardRef.current;
     const node = viewerRef.current;
-    if (!node) return undefined;
+    if (!card || !node) return undefined;
 
     const updateWidth = () => {
-      const style = window.getComputedStyle(node);
+      const cardRect = card.getBoundingClientRect();
+      const cardStyle = window.getComputedStyle(card);
+      const borderX =
+        parseFloat(cardStyle.borderLeftWidth || "0") +
+        parseFloat(cardStyle.borderRightWidth || "0");
+      const nodeStyle = window.getComputedStyle(node);
       const padX =
-        parseFloat(style.paddingLeft || "0") +
-        parseFloat(style.paddingRight || "0");
-      const inner = Math.max(0, node.clientWidth - padX);
-      setContainerWidth(Math.min(inner, 900));
+        parseFloat(nodeStyle.paddingLeft || "0") +
+        parseFloat(nodeStyle.paddingRight || "0");
+      // Subtract a 2px safety cushion for the page border.
+      const inner = Math.floor(cardRect.width - borderX - padX - 2);
+      const next = Math.max(0, Math.min(inner, 900));
+      setContainerWidth((prev) =>
+        prev === 0 || Math.abs(next - prev) >= 4 ? next : prev
+      );
     };
 
     updateWidth();
@@ -202,7 +215,7 @@ export default function PdfResourceViewer({
     let ro = null;
     if (typeof ResizeObserver !== "undefined") {
       ro = new ResizeObserver(updateWidth);
-      ro.observe(node);
+      ro.observe(card);
     }
     window.addEventListener("resize", updateWidth);
 
@@ -314,7 +327,10 @@ export default function PdfResourceViewer({
     : [];
 
   return (
-    <div className="studio-card overflow-hidden">
+    <div
+      ref={cardRef}
+      className="studio-card w-full min-w-0 max-w-full overflow-hidden"
+    >
       {/* Toolbar: compact 2-row on mobile, single row on desktop */}
       <div className="flex flex-col gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-5 sm:py-3">
         <div className="flex min-w-0 items-center justify-between gap-2 sm:justify-start">
@@ -367,26 +383,26 @@ export default function PdfResourceViewer({
             </div>
           )}
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <a
               href={url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-8 sm:h-9 items-center gap-1.5 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 sm:px-3 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
+              className="inline-flex h-8 sm:h-9 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 sm:px-3 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
             >
               <ExternalLink size={13} />
-              <span className="sm:hidden">Open</span>
-              <span className="hidden sm:inline">View Full PDF</span>
+              <span className={compact ? "" : "sm:hidden"}>Open</span>
+              {!compact && <span className="hidden sm:inline">View Full PDF</span>}
             </a>
 
             <a
               href={url}
               download={fileName}
-              className="inline-flex h-8 sm:h-9 items-center gap-1.5 rounded-[8px] bg-[var(--text-primary)] px-2.5 sm:px-3.5 text-xs font-semibold text-[var(--bg-main)] transition-opacity hover:opacity-90"
+              className="inline-flex h-8 sm:h-9 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-[8px] bg-[var(--text-primary)] px-2.5 sm:px-3.5 text-xs font-semibold text-[var(--bg-main)] transition-opacity hover:opacity-90"
             >
               <Download size={13} />
-              <span className="sm:hidden">Download</span>
-              <span className="hidden sm:inline">Download PDF</span>
+              <span className={compact ? "" : "sm:hidden"}>Download</span>
+              {!compact && <span className="hidden sm:inline">Download PDF</span>}
             </a>
           </div>
         </div>

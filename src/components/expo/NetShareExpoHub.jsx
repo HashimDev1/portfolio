@@ -438,7 +438,7 @@ export default function NetShareExpoHub() {
 
           {/* Inline CV Previews */}
           <div className="grid gap-6 lg:grid-cols-2">
-            <div className="space-y-3">
+            <div className="min-w-0 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-display text-lg font-semibold text-[var(--text-primary)]">
                   {team.hashim.name} — CV Preview
@@ -446,7 +446,7 @@ export default function NetShareExpoHub() {
                 <button
                   type="button"
                   onClick={() => navigate(EXPO_ROUTES.hashimCv)}
-                  className="text-xs font-semibold text-[var(--accent)] hover:underline"
+                  className="shrink-0 whitespace-nowrap text-xs font-semibold text-[var(--accent)] hover:underline"
                 >
                   Full Page
                 </button>
@@ -461,7 +461,7 @@ export default function NetShareExpoHub() {
               />
             </div>
 
-            <div className="space-y-3">
+            <div className="min-w-0 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-display text-lg font-semibold text-[var(--text-primary)]">
                   {team.saqlain.name} — CV Preview
@@ -469,7 +469,7 @@ export default function NetShareExpoHub() {
                 <button
                   type="button"
                   onClick={() => navigate(EXPO_ROUTES.saqlainCv)}
-                  className="text-xs font-semibold text-[var(--accent)] hover:underline"
+                  className="shrink-0 whitespace-nowrap text-xs font-semibold text-[var(--accent)] hover:underline"
                 >
                   Full Page
                 </button>
@@ -479,7 +479,7 @@ export default function NetShareExpoHub() {
                 fileName={team.saqlain.cvFileName}
                 title={`${team.saqlain.name} CV`}
                 missingTitle={`${team.saqlain.name}'s CV not uploaded yet`}
-                missingDescription="This permanent CV route is ready for Saqlain Mushtaq. Drop the PDF into public/expo/netshare/saqlain-cv.pdf and update netshareExpoConfig.js to show it here immediately."
+                missingDescription="This permanent CV route is ready for Saqlain Mushtaq. Add the PDF to public/Saqlain_Mushtaq_Resume.pdf and update netshareExpoConfig.js to show it here immediately."
                 setupHint={team.saqlain.cvSetupHint}
                 compact
               />
