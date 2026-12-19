@@ -1,5 +1,4 @@
-import { ArrowLeft, Mail } from "lucide-react";
-import { FaGithub, FaLinkedinIn } from "react-icons/fa";
+import { ArrowLeft } from "lucide-react";
 import {
   EXPO_ROUTES,
   netshareExpoConfig,
@@ -13,7 +12,7 @@ export default function ExpoCvPage({ memberId }) {
 
   if (!member) {
     return (
-      <main className="bg-[var(--bg-main)] py-20 text-[var(--text-primary)]">
+      <main className="expo-page-bg py-20 text-[var(--text-primary)]">
         <div className="container-studio text-center space-y-5">
           <h1 className="font-display text-3xl font-bold">CV page not found</h1>
           <button
@@ -30,89 +29,23 @@ export default function ExpoCvPage({ memberId }) {
   }
 
   return (
-    <main className="expo-page-bg text-[var(--text-primary)] py-2.5 sm:py-4">
-      <div className="mx-auto w-full max-w-[var(--max-content)] px-3.5 sm:px-7 lg:px-8 space-y-2.5 sm:space-y-3">
-        <div className="flex items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={() => navigate(EXPO_ROUTES.hub)}
-            className="inline-flex shrink-0 items-center gap-1.5 text-xs sm:text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
-          >
-            <ArrowLeft size={14} />
-            <span>Back to NetShare</span>
-          </button>
-          <span className="truncate text-[11px] font-semibold uppercase tracking-wider text-[var(--accent)]">
-            <span className="sm:hidden">CV</span>
-            <span className="hidden sm:inline">NetShare Career Expo · Curriculum Vitae</span>
-          </span>
-        </div>
-
-        <header className="flex flex-col justify-between gap-2.5 border-b border-[var(--border-subtle)] pb-2.5 sm:flex-row sm:items-center sm:gap-4 sm:pb-3">
-          <div className="flex items-center gap-3">
-            {member.avatar ? (
-              <img
-                src={member.avatar}
-                alt={member.name}
-                className="h-11 w-11 sm:h-12 sm:w-12 shrink-0 rounded-[10px] border border-[var(--border-subtle)] object-cover object-top"
-              />
-            ) : (
-              <div className="flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] font-display text-base sm:text-lg font-bold text-[var(--accent)]">
-                {member.initials}
-              </div>
-            )}
-
-            <div className="min-w-0">
-              <h1 className="font-display text-xl sm:text-2xl font-bold leading-tight text-[var(--text-primary)] truncate">
-                {member.name}
-              </h1>
-              <p className="text-xs sm:text-sm text-[var(--text-secondary)] truncate">
-                {member.role}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 sm:flex-wrap">
-            {member.linkedinUrl && (
-              <a
-                href={member.linkedinUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-9 flex-1 sm:flex-none items-center justify-center gap-1.5 rounded-[9px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 sm:px-3.5 text-xs sm:text-sm font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
-              >
-                <FaLinkedinIn size={13} className="shrink-0 text-[var(--accent)]" />
-                <span>LinkedIn</span>
-              </a>
-            )}
-            {member.githubUrl && (
-              <a
-                href={member.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-9 flex-1 sm:flex-none items-center justify-center gap-1.5 rounded-[9px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 sm:px-3.5 text-xs sm:text-sm font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
-              >
-                <FaGithub size={14} className="shrink-0" />
-                <span>GitHub</span>
-              </a>
-            )}
-            {member.email && (
-              <a
-                href={`mailto:${member.email}`}
-                className="inline-flex h-9 flex-1 sm:flex-none items-center justify-center gap-1.5 rounded-[9px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 sm:px-3.5 text-xs sm:text-sm font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
-              >
-                <Mail size={13} className="shrink-0" />
-                <span>Email</span>
-              </a>
-            )}
-          </div>
-        </header>
+    <main className="expo-page-bg text-[var(--text-primary)] py-3 sm:py-5">
+      <div className="mx-auto w-full max-w-[var(--max-content)] px-3.5 sm:px-7 lg:px-8 space-y-3 sm:space-y-4">
+        <button
+          type="button"
+          onClick={() => navigate(EXPO_ROUTES.hub)}
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+        >
+          <ArrowLeft size={14} />
+          <span>Back to NetShare</span>
+        </button>
 
         <PdfResourceViewer
           url={member.cvUrl}
           fileName={member.cvFileName}
-          title={`${member.name} — CV (PDF)`}
-          missingTitle={`${member.name}'s CV not uploaded yet`}
-          missingDescription={`This permanent route (${member.route}) is live and ready. Add the PDF file and update \`team.${member.id}.cvUrl\` in src/data/netshareExpoConfig.js to publish it here without changing the QR code.`}
-          setupHint={member.cvSetupHint}
+          title={`${member.name} — CV`}
+          missingTitle="CV coming soon"
+          missingDescription="This CV will be available here shortly."
         />
       </div>
     </main>

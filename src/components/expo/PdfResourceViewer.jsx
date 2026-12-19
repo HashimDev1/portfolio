@@ -150,9 +150,8 @@ export default function PdfResourceViewer({
   url,
   fileName = "document.pdf",
   title = "Document Preview",
-  missingTitle = "PDF not uploaded yet",
-  missingDescription = "This permanent page is ready. Once the PDF file is uploaded and configured, it will appear here automatically without changing the QR code.",
-  setupHint = null,
+  missingTitle = "PDF not available yet",
+  missingDescription = "This document will be available here shortly.",
   compact = false,
   maxPageWidth = 820,
 }) {
@@ -332,11 +331,6 @@ export default function PdfResourceViewer({
           <p className="text-sm leading-6 text-[var(--text-secondary)]">
             {missingDescription}
           </p>
-          {setupHint && (
-            <p className="pt-1 font-mono text-xs text-[var(--text-muted)] break-all">
-              Expected file: {setupHint}
-            </p>
-          )}
         </div>
       </div>
     );

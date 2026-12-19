@@ -236,7 +236,7 @@ export const netshareExpoConfig = {
     institution: "COMSATS University Islamabad",
     department: "Department of Computer Science",
     description:
-      "An authorization-gated distributed web testing, regional monitoring, and mobile execution platform. Instead of exposing user devices as open residential proxies, NetShare routes validated GET-only checks over encrypted WebRTC DataChannels to consenting Android participant nodes and settles verified executions atomically in a double-entry credit ledger.",
+      "Authorized regional website testing and performance monitoring over encrypted WebRTC DataChannels, executed by consenting Android nodes with server-controlled credit settlement.",
     liveUrl: "https://netshare-kohl.vercel.app",
     githubUrl: "https://github.com/HashimDev1/netshare",
     heroImage: "/projects/netshare-landing.webp",

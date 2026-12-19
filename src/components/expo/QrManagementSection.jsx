@@ -91,117 +91,181 @@ export default function QrManagementSection() {
     }
   };
 
+  const [featured, ...individual] = EXPO_QR_DESTINATIONS;
+
+  const renderQrCard = (item) => {
+    const svgMarkup = svgMap[item.id];
+    const isCopied = copiedId === item.id;
+
+    return (
+      <article
+        key={item.id}
+        className="studio-card flex flex-col justify-between p-4"
+      >
+        <div>
+          <h3 className="font-display text-sm font-semibold text-[var(--text-primary)]">
+            {item.label}
+          </h3>
+
+          <div className="mt-3 flex justify-center rounded-[12px] border border-[var(--border-subtle)] bg-white p-2.5">
+            {svgMarkup ? (
+              <div
+                aria-label={`QR code for ${item.label}`}
+                className="h-32 w-32 [&>svg]:h-full [&>svg]:w-full"
+                dangerouslySetInnerHTML={{ __html: svgMarkup }}
+              />
+            ) : (
+              <div className="h-32 w-32 animate-pulse rounded-[8px] bg-zinc-200" />
+            )}
+          </div>
+
+          <div className="mt-3 flex items-center justify-between gap-2 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5">
+            <span className="truncate font-mono text-[10px] text-[var(--text-secondary)]">
+              {item.route}
+            </span>
+            <button
+              type="button"
+              onClick={() => handleCopy(item)}
+              aria-label={`Copy URL for ${item.label}`}
+              className="shrink-0 text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
+            >
+              {isCopied ? (
+                <Check size={13} className="text-emerald-600 dark:text-emerald-400" />
+              ) : (
+                <Copy size={13} />
+              )}
+            </button>
+          </div>
+        </div>
+
+        <div className="mt-3 flex items-center gap-1.5 border-t border-[var(--border-subtle)] pt-3">
+          <button
+            type="button"
+            onClick={() => handleDownloadPng(item)}
+            className="inline-flex h-8 flex-1 items-center justify-center gap-1 rounded-[7px] bg-[var(--text-primary)] px-2 text-xs font-semibold text-[var(--bg-main)] transition-opacity hover:opacity-90"
+          >
+            <Download size={12} />
+            <span>PNG</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleDownloadSvg(item)}
+            className="inline-flex h-8 flex-1 items-center justify-center gap-1 rounded-[7px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
+          >
+            <Download size={12} />
+            <span>SVG</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate(item.route)}
+            aria-label={`Open ${item.label} page`}
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[7px] border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+          >
+            <ExternalLink size={13} />
+          </button>
+        </div>
+      </article>
+    );
+  };
+
+  const featuredSvg = featured ? svgMap[featured.id] : null;
+  const isFeaturedCopied = featured && copiedId === featured.id;
+
   return (
     <section
       id="qr-codes"
       aria-labelledby="expo-qr-heading"
-      className="border-t border-[var(--border-subtle)] pt-14"
+      className="border-t border-[var(--border-subtle)] pt-10"
     >
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div className="max-w-2xl">
-          <div className="inline-flex items-center gap-2 text-sm font-medium text-[var(--accent)]">
-            <QrCode size={16} />
-            <span>Permanent Expo QR Codes</span>
-          </div>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <div className="flex items-center gap-2.5">
+          <span className="font-mono text-xs font-semibold text-[var(--accent)]">
+            04
+          </span>
           <h2
             id="expo-qr-heading"
-            className="font-display mt-2 text-2xl sm:text-3xl font-bold text-[var(--text-primary)]"
+            className="font-display text-xl sm:text-2xl font-bold text-[var(--text-primary)]"
           >
-            Print-Ready QR Destinations
+            QR Codes
           </h2>
-          <p className="mt-2 text-sm sm:text-base leading-6 text-[var(--text-secondary)]">
-            Generated directly in your browser from permanent URLs — zero subscriptions or expiring redirects. Replace PDFs or videos anytime without reprinting a single QR code.
-          </p>
         </div>
+        <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
+          Permanent links — print-ready PNG &amp; SVG
+        </p>
       </div>
 
-      <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {EXPO_QR_DESTINATIONS.map((item) => {
-          const svgMarkup = svgMap[item.id];
-          const isCopied = copiedId === item.id;
+      {/* Featured All-in-One Exhibition Pass */}
+      {featured && (
+        <article className="studio-card mt-5 flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-6">
+          <div className="mx-auto flex shrink-0 justify-center rounded-[14px] border border-[var(--border-subtle)] bg-white p-3 sm:mx-0">
+            {featuredSvg ? (
+              <div
+                aria-label={`QR code for ${featured.label}`}
+                className="h-32 w-32 [&>svg]:h-full [&>svg]:w-full"
+                dangerouslySetInnerHTML={{ __html: featuredSvg }}
+              />
+            ) : (
+              <div className="h-32 w-32 animate-pulse rounded-[8px] bg-zinc-200" />
+            )}
+          </div>
 
-          return (
-            <article
-              key={item.id}
-              className="studio-card flex flex-col justify-between p-5"
-            >
-              <div>
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <h3 className="font-display text-base font-bold text-[var(--text-primary)]">
-                      {item.label}
-                    </h3>
-                    <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                      {item.subtitle}
-                    </p>
-                  </div>
-                </div>
+          <div className="min-w-0 flex-1 space-y-3 text-center sm:text-left">
+            <div>
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent)]">
+                <QrCode size={13} />
+                <span>Main Exhibition Pass</span>
+              </span>
+              <h3 className="font-display mt-0.5 text-lg sm:text-xl font-bold text-[var(--text-primary)]">
+                {featured.label}
+              </h3>
+            </div>
 
-                {/* High-contrast white QR tile for reliable scanning in dark or light themes */}
-                <div className="mt-4 flex justify-center rounded-[14px] border border-[var(--border-subtle)] bg-white p-3.5">
-                  {svgMarkup ? (
-                    <div
-                      aria-label={`QR code for ${item.label}`}
-                      className="h-40 w-40 [&>svg]:h-full [&>svg]:w-full"
-                      dangerouslySetInnerHTML={{ __html: svgMarkup }}
-                    />
-                  ) : (
-                    <div className="h-40 w-40 animate-pulse rounded-[8px] bg-zinc-200" />
-                  )}
-                </div>
+            <div className="flex items-center justify-between gap-2 rounded-[9px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2">
+              <span className="truncate font-mono text-xs text-[var(--text-secondary)]">
+                {featured.url}
+              </span>
+              <button
+                type="button"
+                onClick={() => handleCopy(featured)}
+                aria-label={`Copy URL for ${featured.label}`}
+                className="shrink-0 text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
+              >
+                {isFeaturedCopied ? (
+                  <Check size={14} className="text-emerald-600 dark:text-emerald-400" />
+                ) : (
+                  <Copy size={14} />
+                )}
+              </button>
+            </div>
 
-                {/* Actual Permanent URL */}
-                <div className="mt-3.5 flex items-center justify-between gap-2 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2">
-                  <span className="truncate font-mono text-[11px] text-[var(--text-secondary)]">
-                    {item.url}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => handleCopy(item)}
-                    aria-label={`Copy URL for ${item.label}`}
-                    className="shrink-0 text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
-                  >
-                    {isCopied ? (
-                      <Check size={14} className="text-emerald-600 dark:text-emerald-400" />
-                    ) : (
-                      <Copy size={14} />
-                    )}
-                  </button>
-                </div>
-              </div>
+            <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
+              <button
+                type="button"
+                onClick={() => handleDownloadPng(featured)}
+                className="inline-flex h-9 items-center gap-1.5 rounded-[8px] bg-[var(--text-primary)] px-4 text-xs font-semibold text-[var(--bg-main)] transition-opacity hover:opacity-90"
+              >
+                <Download size={13} />
+                <span>Download PNG</span>
+              </button>
 
-              {/* Actions */}
-              <div className="mt-4 flex flex-wrap items-center gap-2 pt-3 border-t border-[var(--border-subtle)]">
-                <button
-                  type="button"
-                  onClick={() => handleDownloadPng(item)}
-                  className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-[8px] bg-[var(--text-primary)] px-3 text-xs font-semibold text-[var(--bg-main)] transition-opacity hover:opacity-90"
-                >
-                  <Download size={13} />
-                  <span>PNG</span>
-                </button>
+              <button
+                type="button"
+                onClick={() => handleDownloadSvg(featured)}
+                className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
+              >
+                <Download size={13} />
+                <span>Download SVG</span>
+              </button>
+            </div>
+          </div>
+        </article>
+      )}
 
-                <button
-                  type="button"
-                  onClick={() => handleDownloadSvg(item)}
-                  className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
-                >
-                  <Download size={13} />
-                  <span>SVG</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => navigate(item.route)}
-                  aria-label={`Open ${item.label} page`}
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-                >
-                  <ExternalLink size={14} />
-                </button>
-              </div>
-            </article>
-          );
-        })}
+      {/* 4 Balanced Individual QR Cards (zero orphan slot) */}
+      <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {individual.map(renderQrCard)}
       </div>
     </section>
   );

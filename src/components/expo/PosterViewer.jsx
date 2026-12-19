@@ -55,16 +55,11 @@ export default function PosterViewer({ poster, compact = false }) {
         </span>
         <div className="max-w-lg space-y-2">
           <h3 className="font-display text-lg font-semibold text-[var(--text-primary)]">
-            Project poster not uploaded yet
+            Project poster coming soon
           </h3>
           <p className="text-sm leading-6 text-[var(--text-secondary)]">
-            This permanent poster link is active. Once the final poster PDF or image preview is added in the central config, visitors scanning this QR code will see it immediately.
+            The exhibition poster will be available here shortly.
           </p>
-          {poster?.setupHint && (
-            <p className="pt-1 font-mono text-xs text-[var(--text-muted)] break-all">
-              Expected: {poster.setupHint}
-            </p>
-          )}
         </div>
       </div>
     );
@@ -122,9 +117,8 @@ export default function PosterViewer({ poster, compact = false }) {
         <PdfResourceViewer
           url={pdfUrl}
           fileName={poster.pdfFileName || "NetShare_Poster.pdf"}
-          title={`${poster.title} (PDF)`}
-          missingTitle="Poster PDF not uploaded yet"
-          setupHint={poster.setupHint}
+          title={poster.title}
+          missingTitle="Poster coming soon"
           compact={compact}
           maxPageWidth={960}
         />

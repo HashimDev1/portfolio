@@ -23,7 +23,7 @@ function appendAutoplay(embedUrl) {
  *
  * Thumbnail-first, never autoplays with sound, handles missing/broken files gracefully.
  */
-export default function VideoEmbedViewer({ video }) {
+export default function VideoEmbedViewer({ video, compact = false }) {
   const resolved = resolveVideoSource(video);
   const thumbnail = video?.videoThumbnail || null;
   const title = video?.title || "NetShare Project Demonstration";
@@ -97,23 +97,49 @@ export default function VideoEmbedViewer({ video }) {
     (isLocalHtml5 && localStatus === "missing")
   ) {
     const isUnsupported = resolved.mode === "unsupported";
-    const badgeLabel = isUnsupported
-      ? "Embed URL unsupported"
-      : "Video coming soon";
+    const badgeLabel = isUnsupported ? "Video unavailable" : "Coming soon";
     const heading = isUnsupported
-      ? "Video URL format not supported for embedding"
-      : resolved.sourceType === "local"
-      ? "Demonstration video not uploaded yet"
-      : "External video URL not configured yet";
+      ? "Video preview unavailable"
+      : "Demo video coming soon";
     const message = isUnsupported
-      ? "Use a YouTube link, Vimeo link, or direct MP4/WebM URL in video.externalVideoUrl so the video plays right inside this page."
-      : resolved.sourceType === "local"
-      ? "This permanent video route is live. Upload an H.264 + AAC MP4 file to the path below, or switch videoSourceType to \"external\" in src/data/netshareExpoConfig.js — no QR code changes needed."
-      : "This permanent video route is live. Add a YouTube, Vimeo, or direct MP4 URL to video.externalVideoUrl in src/data/netshareExpoConfig.js to show the player here automatically.";
+      ? "This video link cannot be embedded right now. Please check back shortly."
+      : "The NetShare demonstration video will be available here shortly.";
+
+    if (compact) {
+      return (
+        <div className="studio-card flex w-full min-w-0 flex-col overflow-hidden sm:flex-row sm:items-center">
+          <div className="relative aspect-video w-full shrink-0 overflow-hidden bg-slate-950 sm:w-64">
+            {thumbnail && (
+              <img
+                src={thumbnail}
+                alt={`${title} preview`}
+                loading="lazy"
+                className="h-full w-full object-cover opacity-55 blur-[1px]"
+              />
+            )}
+            <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+              <span className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-black/60 text-sky-300 backdrop-blur-sm">
+                {isUnsupported ? <AlertCircle size={20} /> : <PlaySquare size={20} />}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex flex-1 flex-col justify-center gap-1.5 p-4 sm:p-6">
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
+              {badgeLabel}
+            </span>
+            <h3 className="font-display text-base sm:text-lg font-semibold text-[var(--text-primary)]">
+              {heading}
+            </h3>
+            <p className="text-sm text-[var(--text-secondary)]">{message}</p>
+          </div>
+        </div>
+      );
+    }
 
     return (
       <div className="studio-card w-full min-w-0 max-w-full overflow-hidden">
-        {/* Clean thumbnail frame with zero text clipping on small phones */}
         <div className="relative aspect-video w-full overflow-hidden bg-slate-950">
           {thumbnail && (
             <img
@@ -133,29 +159,13 @@ export default function VideoEmbedViewer({ video }) {
           </div>
         </div>
 
-        {/* Crisp explanation below thumbnail — never overflows or clips on 320px/360px */}
-        <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-4 sm:px-5 sm:py-5 space-y-1.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-display text-sm sm:text-base font-semibold text-[var(--text-primary)]">
-              {heading}
-            </h3>
-            <span className="shrink-0 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[10px] sm:text-[11px] font-medium text-[var(--text-secondary)]">
-              {resolved.provider}
-            </span>
-          </div>
-          <p className="text-xs sm:text-sm leading-5 sm:leading-6 text-[var(--text-secondary)]">
+        <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-3.5 sm:px-5 space-y-1">
+          <h3 className="font-display text-sm sm:text-base font-semibold text-[var(--text-primary)]">
+            {heading}
+          </h3>
+          <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
             {message}
           </p>
-          {resolved.sourceType === "local" && resolved.src && (
-            <p className="pt-0.5 font-mono text-[11px] sm:text-xs text-[var(--accent)] break-words">
-              Expected: public{resolved.src}
-            </p>
-          )}
-          {isUnsupported && resolved.originalUrl && (
-            <p className="pt-0.5 font-mono text-[11px] sm:text-xs text-[var(--text-muted)] break-all">
-              Current URL: {resolved.originalUrl}
-            </p>
-          )}
         </div>
       </div>
     );
