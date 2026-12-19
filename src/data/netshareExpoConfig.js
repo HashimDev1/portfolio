@@ -39,7 +39,11 @@ export function getYouTubeEmbedUrl(rawUrl) {
 
     if (host === "youtu.be") {
       videoId = parsed.pathname.split("/").filter(Boolean)[0] || "";
-    } else if (host === "youtube.com" || host === "m.youtube.com" || host === "youtube-nocookie.com") {
+    } else if (
+      host === "youtube.com" ||
+      host === "m.youtube.com" ||
+      host === "youtube-nocookie.com"
+    ) {
       if (parsed.pathname === "/watch") {
         videoId = parsed.searchParams.get("v") || "";
       } else if (
@@ -55,6 +59,173 @@ export function getYouTubeEmbedUrl(rawUrl) {
   } catch {
     return null;
   }
+}
+
+/**
+ * Extracts a safe Vimeo embed URL from common Vimeo link formats
+ * (`vimeo.com/<id>`, `vimeo.com/<id>/<hash>`, `player.vimeo.com/video/<id>`).
+ */
+export function getVimeoEmbedUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== "string") return null;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return null;
+
+  try {
+    const parsed = new URL(trimmed);
+    const host = parsed.hostname.replace(/^www\./, "").toLowerCase();
+    let videoId = "";
+    let unlistedHash = parsed.searchParams.get("h") || "";
+
+    if (host === "vimeo.com") {
+      const parts = parsed.pathname.split("/").filter(Boolean);
+      if (parts[0] && /^\d+$/.test(parts[0])) {
+        videoId = parts[0];
+        if (parts[1] && /^[a-zA-Z0-9]+$/.test(parts[1])) {
+          unlistedHash = unlistedHash || parts[1];
+        }
+      }
+    } else if (host === "player.vimeo.com") {
+      const parts = parsed.pathname.split("/").filter(Boolean);
+      if (parts[0] === "video" && parts[1] && /^\d+$/.test(parts[1])) {
+        videoId = parts[1];
+      }
+    }
+
+    if (!videoId) return null;
+    const params = new URLSearchParams({
+      dnt: "1",
+      title: "0",
+      byline: "0",
+      portrait: "0",
+    });
+    if (unlistedHash && /^[a-zA-Z0-9]+$/.test(unlistedHash)) {
+      params.set("h", unlistedHash);
+    }
+    return `https://player.vimeo.com/video/${videoId}?${params.toString()}`;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Checks whether a URL points directly to a browser-playable video file.
+ */
+export function isDirectVideoUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== "string") return false;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return false;
+
+  const videoExtRegex = /\.(mp4|m4v|webm|mov|ogv|ogg)$/i;
+  if (trimmed.startsWith("/")) {
+    const pathOnly = trimmed.split("?")[0].split("#")[0];
+    return videoExtRegex.test(pathOnly);
+  }
+
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+      return false;
+    }
+    return videoExtRegex.test(parsed.pathname);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Infers HTML5 video MIME type from a file path or URL.
+ */
+export function getVideoMimeType(rawUrl) {
+  const pathOnly = (rawUrl || "").split("?")[0].split("#")[0].toLowerCase();
+  if (pathOnly.endsWith(".webm")) return "video/webm";
+  if (pathOnly.endsWith(".ogv") || pathOnly.endsWith(".ogg")) return "video/ogg";
+  return "video/mp4";
+}
+
+/**
+ * Centralized resolver turning `netshareExpoConfig.video` into a playable source.
+ */
+export function resolveVideoSource(video) {
+  const sourceType =
+    video?.videoSourceType === "external" ? "external" : "local";
+
+  if (sourceType === "local") {
+    const localPath = (video?.localVideoPath || "").trim();
+    if (!localPath) {
+      return {
+        mode: "missing",
+        sourceType: "local",
+        src: null,
+        originalUrl: null,
+        provider: "Local MP4",
+        mimeType: "video/mp4",
+      };
+    }
+    return {
+      mode: "html5",
+      sourceType: "local",
+      src: localPath,
+      originalUrl: localPath,
+      provider: "Local MP4",
+      mimeType: getVideoMimeType(localPath),
+    };
+  }
+
+  const externalUrl = (video?.externalVideoUrl || "").trim();
+  if (!externalUrl) {
+    return {
+      mode: "missing",
+      sourceType: "external",
+      src: null,
+      originalUrl: null,
+      provider: "External Video",
+      mimeType: null,
+    };
+  }
+
+  const ytEmbed = getYouTubeEmbedUrl(externalUrl);
+  if (ytEmbed) {
+    return {
+      mode: "embed",
+      sourceType: "external",
+      src: ytEmbed,
+      originalUrl: externalUrl,
+      provider: "YouTube",
+      mimeType: null,
+    };
+  }
+
+  const vimeoEmbed = getVimeoEmbedUrl(externalUrl);
+  if (vimeoEmbed) {
+    return {
+      mode: "embed",
+      sourceType: "external",
+      src: vimeoEmbed,
+      originalUrl: externalUrl,
+      provider: "Vimeo",
+      mimeType: null,
+    };
+  }
+
+  if (isDirectVideoUrl(externalUrl)) {
+    return {
+      mode: "html5",
+      sourceType: "external",
+      src: externalUrl,
+      originalUrl: externalUrl,
+      provider: "Direct Video",
+      mimeType: getVideoMimeType(externalUrl),
+    };
+  }
+
+  return {
+    mode: "unsupported",
+    sourceType: "external",
+    src: null,
+    originalUrl: externalUrl,
+    provider: "External URL",
+    mimeType: null,
+  };
 }
 
 export const netshareExpoConfig = {
@@ -240,15 +411,27 @@ export const netshareExpoConfig = {
   },
 
   /**
-   * Project Demonstration Video (YouTube).
-   * Paste any standard YouTube link (`watch?v=`, `youtu.be/`, `embed/`, `shorts/`).
+   * Project Demonstration Video — Supports BOTH local MP4 and external video URLs.
+   *
+   * How to switch sources (no component changes needed):
+   * - Local MP4:    Set `videoSourceType: "local"` and place the H.264/AAC MP4 at
+   *                 `public/netshare/video/netshare-demo.mp4`.
+   * - External URL: Set `videoSourceType: "external"` and paste a YouTube, Vimeo,
+   *                 or direct MP4/WebM URL into `externalVideoUrl`.
+   *
+   * Recommended limit: keep local MP4 files under ~40 MB for fast git/Vercel deploys.
+   * For larger recordings, host externally (Cloudflare R2, Bunny, YouTube Unlisted, Vimeo).
    */
   video: {
     title: "NetShare Project Demonstration",
     description:
       "Walkthrough of the live client portal, task dispatch over WebRTC DataChannels, consenting Android node execution, and credit settlement.",
-    youtubeUrl: null, // Example: "https://www.youtube.com/watch?v=YOUR_VIDEO_ID"
-    setupHint: "Set `video.youtubeUrl` in src/data/netshareExpoConfig.js",
+    videoSourceType: "local", // "local" | "external"
+    localVideoPath: "/netshare/video/netshare-demo.mp4",
+    externalVideoUrl: null, // Example: YouTube, Vimeo, or https://cdn.example.com/netshare-demo.mp4
+    videoThumbnail: "/projects/netshare-landing.webp",
+    setupHint:
+      "Upload public/netshare/video/netshare-demo.mp4 or switch videoSourceType to 'external' in src/data/netshareExpoConfig.js",
   },
 };
 
@@ -288,7 +471,7 @@ export const EXPO_QR_DESTINATIONS = [
   {
     id: "video",
     label: "Project Video",
-    subtitle: "Embedded YouTube demonstration",
+    subtitle: "Embedded project demonstration video",
     route: EXPO_ROUTES.video,
     url: getPermanentUrl(EXPO_ROUTES.video),
     fileSlug: "netshare-video-qr",
