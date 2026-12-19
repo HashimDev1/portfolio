@@ -126,7 +126,7 @@ export default function PosterViewer({ poster, compact = false }) {
           missingTitle="Poster PDF not uploaded yet"
           setupHint={poster.setupHint}
           compact={compact}
-          maxPageWidth={1000}
+          maxPageWidth={960}
         />
       )}
 
