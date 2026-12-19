@@ -9,10 +9,16 @@ import {
 } from "lucide-react";
 
 const MIN_ZOOM = 0.75;
-const MAX_ZOOM = 3;
-const ZOOM_STEP = 0.25;
+const MAX_ZOOM = 4;
 const MAX_CANVAS_DIM = 4096;
 const MAX_CANVAS_PIXELS = 16_000_000;
+
+function getNextZoom(current, direction) {
+  const step =
+    direction > 0 ? (current >= 2 ? 0.5 : 0.25) : current > 2 ? 0.5 : 0.25;
+  const next = Number((current + direction * step).toFixed(2));
+  return Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, next));
+}
 
 let pdfjsLoaderPromise = null;
 
@@ -53,11 +59,14 @@ function PdfCanvasPage({ pdfDoc, pageNumber, containerWidth, fitHeight, zoom }) 
         const targetCssWidth = Math.max(200, baseFitWidth * zoom);
         const cssScale = targetCssWidth / baseViewport.width;
 
-        // Supersample at least 2x (up to 3x on HiDPI) so text stays razor-sharp
-        // both at fit-to-screen and when zoomed up to 300%.
+        // Render at a crisp high-res bitmap floor even at Fit-to-Screen so
+        // BOTH browser pinch/Ctrl+ zoom AND toolbar zoom stay razor-sharp.
+        const isMobile = window.innerWidth < 640;
         const dpr = window.devicePixelRatio || 1;
         const sharpMultiplier = Math.max(Math.min(dpr, 3), 2);
-        let pixelScale = cssScale * sharpMultiplier;
+        const minBitmapWidth = isMobile ? 1400 : 2200;
+        const floorScale = minBitmapWidth / baseViewport.width;
+        let pixelScale = Math.max(cssScale * sharpMultiplier, floorScale);
 
         const maxDim = Math.max(baseViewport.width, baseViewport.height);
         if (maxDim * pixelScale > MAX_CANVAS_DIM) {
@@ -393,9 +402,7 @@ export default function PdfResourceViewer({
             <div className="inline-flex shrink-0 items-center rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-card)]">
               <button
                 type="button"
-                onClick={() =>
-                  setZoom((z) => Math.max(MIN_ZOOM, Number((z - ZOOM_STEP).toFixed(2))))
-                }
+                onClick={() => setZoom((z) => getNextZoom(z, -1))}
                 disabled={zoom <= MIN_ZOOM}
                 aria-label="Zoom out"
                 className="inline-flex h-8 w-7 sm:h-9 sm:w-8 items-center justify-center text-[var(--text-primary)] transition-opacity hover:bg-[var(--surface-hover)] disabled:opacity-35"
@@ -413,9 +420,7 @@ export default function PdfResourceViewer({
               </button>
               <button
                 type="button"
-                onClick={() =>
-                  setZoom((z) => Math.min(MAX_ZOOM, Number((z + ZOOM_STEP).toFixed(2))))
-                }
+                onClick={() => setZoom((z) => getNextZoom(z, 1))}
                 disabled={zoom >= MAX_ZOOM}
                 aria-label="Zoom in"
                 className="inline-flex h-8 w-7 sm:h-9 sm:w-8 items-center justify-center text-[var(--text-primary)] transition-opacity hover:bg-[var(--surface-hover)] disabled:opacity-35"
