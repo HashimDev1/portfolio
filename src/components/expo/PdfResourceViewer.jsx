@@ -140,11 +140,23 @@ function PdfCanvasPage({ pdfDoc, pageNumber, containerWidth, zoom }) {
   );
 }
 
+function detectNativePdfSupport() {
+  if (typeof window === "undefined" || typeof navigator === "undefined") {
+    return false;
+  }
+  const hasViewer = navigator.pdfViewerEnabled === true;
+  const isTouchMobile =
+    window.innerWidth < 768 ||
+    /android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent || "");
+  return hasViewer && !isTouchMobile;
+}
+
 /**
- * Verifies a PDF resource exists and returns application/pdf before rendering
- * every page inline via PDF.js canvases (works on Android Chrome, iOS Safari,
- * in-app QR browsers, and desktop browsers). Falls back to native PDF embed
- * if canvas rendering fails.
+ * Verifies a PDF resource exists and returns application/pdf before rendering:
+ * - Desktop browsers with built-in PDF viewer: embeds the real native PDF
+ *   (selectable text, clickable links, infinite vector zoom, print/search).
+ * - Mobile / in-app QR browsers without inline PDF support: renders pages
+ *   inline via PDF.js canvases so visitors still see the document immediately.
  */
 export default function PdfResourceViewer({
   url,
@@ -155,6 +167,7 @@ export default function PdfResourceViewer({
   compact = false,
   maxPageWidth = 820,
 }) {
+  const [useNativePdf] = useState(detectNativePdfSupport);
   const [checkResult, setCheckResult] = useState({
     url: null,
     status: "missing", // ready | missing
@@ -202,10 +215,9 @@ export default function PdfResourceViewer({
     ? checkResult.status
     : "loading";
 
-  // 2. Measure the outer card width so PDF pages display at natural readable width
-  // and scroll smoothly down the page without ResizeObserver feedback loops.
+  // 2. Measure the outer card width for PDF.js canvas rendering on mobile/fallback.
   useEffect(() => {
-    if (status !== "ready") return undefined;
+    if (status !== "ready" || useNativePdf) return undefined;
     const card = cardRef.current;
     const node = viewerRef.current;
     if (!card || !node) return undefined;
@@ -242,11 +254,11 @@ export default function PdfResourceViewer({
       if (ro) ro.disconnect();
       window.removeEventListener("resize", updateWidth);
     };
-  }, [status, maxPageWidth]);
+  }, [status, maxPageWidth, useNativePdf]);
 
-  // 3. Load PDF document with PDF.js for universal inline rendering.
+  // 3. Load PDF document with PDF.js only when native inline PDF viewer isn't used.
   useEffect(() => {
-    if (status !== "ready" || !url) return undefined;
+    if (status !== "ready" || !url || useNativePdf) return undefined;
     let cancelled = false;
     let loadingTask = null;
     let loadedDoc = null;
@@ -301,7 +313,7 @@ export default function PdfResourceViewer({
         }
       }
     };
-  }, [status, url]);
+  }, [status, url, useNativePdf]);
 
   const isDocReady = pdfState.url === url && pdfState.doc && !pdfState.error;
   const isDocError = pdfState.url === url && pdfState.error;
@@ -354,7 +366,7 @@ export default function PdfResourceViewer({
               {title}
             </span>
           </div>
-          {isDocReady && (
+          {!useNativePdf && isDocReady && (
             <span className="shrink-0 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2 py-0.5 text-[10px] sm:text-[11px] font-medium text-[var(--text-secondary)]">
               {pdfState.numPages} {pdfState.numPages === 1 ? "page" : "pages"}
             </span>
@@ -362,7 +374,7 @@ export default function PdfResourceViewer({
         </div>
 
         <div className="flex items-center justify-between gap-1.5 sm:justify-end sm:gap-2">
-          {isDocReady && (
+          {!useNativePdf && isDocReady && (
             <div className="inline-flex shrink-0 items-center rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-card)]">
               <button
                 type="button"
@@ -419,70 +431,82 @@ export default function PdfResourceViewer({
         </div>
       </div>
 
-      {/* Inline Rendered PDF Viewer */}
-      <div
-        ref={viewerRef}
-        className={`pdf-stage p-2.5 sm:p-6 overflow-x-auto ${
-          compact ? "max-h-[560px] overflow-y-auto" : ""
-        }`}
-      >
-        {isDocLoading && (
-          <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
-            <Loader2 size={22} className="animate-spin text-[var(--accent)]" />
-            <p className="text-sm text-[var(--text-secondary)]">
-              Loading document pages…
-            </p>
-          </div>
-        )}
-
-        {isDocReady && containerWidth > 0 && (
-          <div className="flex flex-col items-center gap-4">
-            {pages.map((pageNumber) => (
-              <PdfCanvasPage
-                key={`${url}-p${pageNumber}`}
-                pdfDoc={pdfState.doc}
-                pageNumber={pageNumber}
-                containerWidth={containerWidth}
-                zoom={zoom}
-              />
-            ))}
-          </div>
-        )}
-
-        {isDocError && (
-          <object
-            data={url}
-            type="application/pdf"
-            aria-label={title}
-            className={`w-full ${compact ? "h-[460px]" : "h-[68vh] min-h-[500px] sm:h-[780px]"}`}
-          >
-            <div className="flex flex-col items-center justify-center gap-4 p-8 text-center">
-              <p className="max-w-md text-sm text-[var(--text-secondary)]">
-                Could not preview this PDF inline. Use the buttons below to view or save the document directly.
+      {/* Real native PDF on desktop; PDF.js canvas fallback on mobile */}
+      {useNativePdf ? (
+        <div className="pdf-stage">
+          <iframe
+            src={`${url}#view=FitH`}
+            title={title}
+            className={`block w-full border-0 bg-white ${
+              compact ? "h-[600px]" : "h-[82vh] min-h-[680px]"
+            }`}
+          />
+        </div>
+      ) : (
+        <div
+          ref={viewerRef}
+          className={`pdf-stage p-2.5 sm:p-6 overflow-x-auto ${
+            compact ? "max-h-[560px] overflow-y-auto" : ""
+          }`}
+        >
+          {isDocLoading && (
+            <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
+              <Loader2 size={22} className="animate-spin text-[var(--accent)]" />
+              <p className="text-sm text-[var(--text-secondary)]">
+                Loading document pages…
               </p>
-              <div className="flex flex-wrap justify-center gap-3">
-                <a
-                  href={url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex h-10 items-center gap-2 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 text-sm font-semibold text-[var(--text-primary)]"
-                >
-                  <ExternalLink size={15} />
-                  <span>Open PDF</span>
-                </a>
-                <a
-                  href={url}
-                  download={fileName}
-                  className="inline-flex h-10 items-center gap-2 rounded-[10px] bg-[var(--text-primary)] px-4 text-sm font-semibold text-[var(--bg-main)]"
-                >
-                  <Download size={15} />
-                  <span>Download PDF</span>
-                </a>
-              </div>
             </div>
-          </object>
-        )}
-      </div>
+          )}
+
+          {isDocReady && containerWidth > 0 && (
+            <div className="flex flex-col items-center gap-4">
+              {pages.map((pageNumber) => (
+                <PdfCanvasPage
+                  key={`${url}-p${pageNumber}`}
+                  pdfDoc={pdfState.doc}
+                  pageNumber={pageNumber}
+                  containerWidth={containerWidth}
+                  zoom={zoom}
+                />
+              ))}
+            </div>
+          )}
+
+          {isDocError && (
+            <object
+              data={url}
+              type="application/pdf"
+              aria-label={title}
+              className={`w-full ${compact ? "h-[460px]" : "h-[68vh] min-h-[500px] sm:h-[780px]"}`}
+            >
+              <div className="flex flex-col items-center justify-center gap-4 p-8 text-center">
+                <p className="max-w-md text-sm text-[var(--text-secondary)]">
+                  Could not preview this PDF inline. Use the buttons below to view or save the document directly.
+                </p>
+                <div className="flex flex-wrap justify-center gap-3">
+                  <a
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-10 items-center gap-2 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 text-sm font-semibold text-[var(--text-primary)]"
+                  >
+                    <ExternalLink size={15} />
+                    <span>Open PDF</span>
+                  </a>
+                  <a
+                    href={url}
+                    download={fileName}
+                    className="inline-flex h-10 items-center gap-2 rounded-[10px] bg-[var(--text-primary)] px-4 text-sm font-semibold text-[var(--bg-main)]"
+                  >
+                    <Download size={15} />
+                    <span>Download PDF</span>
+                  </a>
+                </div>
+              </div>
+            </object>
+          )}
+        </div>
+      )}
     </div>
   );
 }
