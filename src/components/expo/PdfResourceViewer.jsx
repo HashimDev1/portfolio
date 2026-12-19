@@ -9,9 +9,10 @@ import {
 } from "lucide-react";
 
 const MIN_ZOOM = 0.75;
-const MAX_ZOOM = 2;
+const MAX_ZOOM = 3;
 const ZOOM_STEP = 0.25;
-const MAX_CANVAS_DIM = 2200;
+const MAX_CANVAS_DIM = 4096;
+const MAX_CANVAS_PIXELS = 16_000_000;
 
 let pdfjsLoaderPromise = null;
 
@@ -29,7 +30,7 @@ async function loadPdfJs() {
   return pdfjsLoaderPromise;
 }
 
-function PdfCanvasPage({ pdfDoc, pageNumber, containerWidth, zoom }) {
+function PdfCanvasPage({ pdfDoc, pageNumber, containerWidth, fitHeight, zoom }) {
   const canvasRef = useRef(null);
   const [rendered, setRendered] = useState(false);
 
@@ -46,14 +47,26 @@ function PdfCanvasPage({ pdfDoc, pageNumber, containerWidth, zoom }) {
         if (cancelled) return;
 
         const baseViewport = page.getViewport({ scale: 1 });
-        const targetCssWidth = Math.max(220, containerWidth * zoom);
+        const aspect = baseViewport.width / baseViewport.height;
+        const fitByHeight = fitHeight > 0 ? fitHeight * aspect : Infinity;
+        const baseFitWidth = Math.max(200, Math.min(containerWidth, fitByHeight));
+        const targetCssWidth = Math.max(200, baseFitWidth * zoom);
         const cssScale = targetCssWidth / baseViewport.width;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
 
-        let pixelScale = cssScale * dpr;
-        const maxSide = Math.max(baseViewport.width, baseViewport.height) * pixelScale;
-        if (maxSide > MAX_CANVAS_DIM) {
-          pixelScale = (MAX_CANVAS_DIM / Math.max(baseViewport.width, baseViewport.height));
+        // Supersample at least 2x (up to 3x on HiDPI) so text stays razor-sharp
+        // both at fit-to-screen and when zoomed up to 300%.
+        const dpr = window.devicePixelRatio || 1;
+        const sharpMultiplier = Math.max(Math.min(dpr, 3), 2);
+        let pixelScale = cssScale * sharpMultiplier;
+
+        const maxDim = Math.max(baseViewport.width, baseViewport.height);
+        if (maxDim * pixelScale > MAX_CANVAS_DIM) {
+          pixelScale = MAX_CANVAS_DIM / maxDim;
+        }
+        const totalPixels =
+          baseViewport.width * pixelScale * (baseViewport.height * pixelScale);
+        if (totalPixels > MAX_CANVAS_PIXELS) {
+          pixelScale *= Math.sqrt(MAX_CANVAS_PIXELS / totalPixels);
         }
 
         const viewport = page.getViewport({ scale: pixelScale });
@@ -68,6 +81,8 @@ function PdfCanvasPage({ pdfDoc, pageNumber, containerWidth, zoom }) {
         const context = canvas.getContext("2d", { alpha: false });
         if (!context) return;
 
+        context.imageSmoothingEnabled = true;
+        context.imageSmoothingQuality = "high";
         context.fillStyle = "#ffffff";
         context.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -100,7 +115,7 @@ function PdfCanvasPage({ pdfDoc, pageNumber, containerWidth, zoom }) {
         }
       }
     };
-  }, [pdfDoc, pageNumber, containerWidth, zoom]);
+  }, [pdfDoc, pageNumber, containerWidth, fitHeight, zoom]);
 
   return (
     <div
@@ -136,7 +151,7 @@ export default function PdfResourceViewer({
   missingDescription = "This permanent page is ready. Once the PDF file is uploaded and configured, it will appear here automatically without changing the QR code.",
   setupHint = null,
   compact = false,
-  maxPageWidth = 640,
+  maxPageWidth = 760,
 }) {
   const [checkResult, setCheckResult] = useState({
     url: null,
@@ -150,6 +165,7 @@ export default function PdfResourceViewer({
   });
   const [zoom, setZoom] = useState(1);
   const [containerWidth, setContainerWidth] = useState(0);
+  const [fitHeight, setFitHeight] = useState(0);
   const cardRef = useRef(null);
   const viewerRef = useRef(null);
 
@@ -185,15 +201,15 @@ export default function PdfResourceViewer({
     ? checkResult.status
     : "loading";
 
-  // 2. Measure the outer card width (not the scrollable inner canvas area)
-  // and ignore small scrollbar jitter to prevent ResizeObserver auto-zoom loops.
+  // 2. Measure the outer card width AND viewport-fit height so each single-page
+  // PDF fits cleanly on one screen without ResizeObserver feedback loops.
   useEffect(() => {
     if (status !== "ready") return undefined;
     const card = cardRef.current;
     const node = viewerRef.current;
     if (!card || !node) return undefined;
 
-    const updateWidth = () => {
+    const updateBounds = () => {
       const cardRect = card.getBoundingClientRect();
       const cardStyle = window.getComputedStyle(card);
       const borderX =
@@ -203,28 +219,52 @@ export default function PdfResourceViewer({
       const padX =
         parseFloat(nodeStyle.paddingLeft || "0") +
         parseFloat(nodeStyle.paddingRight || "0");
+      const padY =
+        parseFloat(nodeStyle.paddingTop || "0") +
+        parseFloat(nodeStyle.paddingBottom || "0");
+
       // Subtract a 2px safety cushion for the page border.
       const inner = Math.floor(cardRect.width - borderX - padX - 2);
-      const next = Math.max(0, Math.min(inner, maxPageWidth));
+      const nextWidth = Math.max(0, Math.min(inner, maxPageWidth));
       setContainerWidth((prev) =>
-        prev === 0 || Math.abs(next - prev) >= 4 ? next : prev
+        prev === 0 || Math.abs(nextWidth - prev) >= 4 ? nextWidth : prev
+      );
+
+      let nextHeight = 0;
+      if (compact) {
+        // Fit the full single page cleanly inside the compact preview frame.
+        nextHeight = 460;
+      } else if (window.innerWidth >= 640) {
+        // On tablets/desktops, fit the entire PDF page inside one screen.
+        const nodeTop = node.getBoundingClientRect().top + window.scrollY;
+        const available = window.innerHeight - nodeTop - padY - 24;
+        nextHeight = Math.max(420, Math.floor(available));
+      } else {
+        // On mobile phones, fit by width so text stays readable (no skinny strip).
+        nextHeight = 0;
+      }
+
+      setFitHeight((prev) =>
+        prev === nextHeight || (prev > 0 && Math.abs(nextHeight - prev) < 6)
+          ? prev
+          : nextHeight
       );
     };
 
-    updateWidth();
+    updateBounds();
 
     let ro = null;
     if (typeof ResizeObserver !== "undefined") {
-      ro = new ResizeObserver(updateWidth);
+      ro = new ResizeObserver(updateBounds);
       ro.observe(card);
     }
-    window.addEventListener("resize", updateWidth);
+    window.addEventListener("resize", updateBounds);
 
     return () => {
       if (ro) ro.disconnect();
-      window.removeEventListener("resize", updateWidth);
+      window.removeEventListener("resize", updateBounds);
     };
-  }, [status, maxPageWidth]);
+  }, [status, maxPageWidth, compact]);
 
   // 3. Load PDF document with PDF.js for universal inline rendering.
   useEffect(() => {
@@ -365,10 +405,11 @@ export default function PdfResourceViewer({
               <button
                 type="button"
                 onClick={() => setZoom(1)}
-                title="Reset zoom"
-                className="min-w-[38px] sm:min-w-[44px] px-0.5 text-[11px] sm:text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                title="Reset to fit screen"
+                aria-label="Reset zoom to fit screen"
+                className="min-w-[42px] sm:min-w-[48px] px-1 text-[11px] sm:text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
-                {Math.round(zoom * 100)}%
+                {zoom === 1 ? "Fit" : `${Math.round(zoom * 100)}%`}
               </button>
               <button
                 type="button"
@@ -412,8 +453,8 @@ export default function PdfResourceViewer({
       {/* Inline Rendered PDF Viewer */}
       <div
         ref={viewerRef}
-        className={`bg-[var(--bg-secondary)] p-1.5 sm:p-5 overflow-x-auto ${
-          compact ? "max-h-[520px] overflow-y-auto" : ""
+        className={`bg-[var(--bg-secondary)] p-2 sm:p-3 overflow-auto ${
+          compact ? "max-h-[500px]" : zoom > 1 ? "max-h-[78vh]" : ""
         }`}
       >
         {isDocLoading && (
@@ -433,6 +474,7 @@ export default function PdfResourceViewer({
                 pdfDoc={pdfState.doc}
                 pageNumber={pageNumber}
                 containerWidth={containerWidth}
+                fitHeight={fitHeight}
                 zoom={zoom}
               />
             ))}
