@@ -58,9 +58,9 @@ export default function NetShareExpoHub() {
   ];
 
   return (
-    <main className="bg-[var(--bg-main)] text-[var(--text-primary)] pb-20">
+    <main className="expo-page-bg text-[var(--text-primary)] pb-20">
       {/* Expo Hub Header */}
-      <header className="border-b border-[var(--border-subtle)] bg-[var(--bg-secondary)] pt-6 pb-12 sm:pt-10 sm:pb-16">
+      <header className="border-b border-[var(--border-subtle)] bg-transparent pt-6 pb-12 sm:pt-10 sm:pb-16">
         <div className="container-studio space-y-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <button

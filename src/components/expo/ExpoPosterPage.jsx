@@ -11,7 +11,7 @@ export default function ExpoPosterPage() {
   const { poster, project } = netshareExpoConfig;
 
   return (
-    <main className="bg-[var(--bg-main)] text-[var(--text-primary)] py-2.5 sm:py-4">
+    <main className="expo-page-bg text-[var(--text-primary)] py-2.5 sm:py-4">
       <div className="mx-auto w-full max-w-[var(--max-content)] px-3.5 sm:px-7 lg:px-8 space-y-2.5 sm:space-y-3">
         <div className="flex items-center justify-between gap-3">
           <button
@@ -32,8 +32,8 @@ export default function ExpoPosterPage() {
           <h1 className="font-display shrink-0 text-xl sm:text-2xl font-bold leading-tight text-[var(--text-primary)]">
             {poster.title}
           </h1>
-          <p className="hidden sm:block truncate text-sm text-[var(--text-secondary)]">
-            {poster.description}
+          <p className="hidden sm:block text-sm text-[var(--text-secondary)]">
+            Problem, architecture, core services, stack &amp; team credits.
           </p>
         </header>
 

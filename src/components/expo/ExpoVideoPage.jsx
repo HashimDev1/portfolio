@@ -11,7 +11,7 @@ export default function ExpoVideoPage() {
   const { video, project } = netshareExpoConfig;
 
   return (
-    <main className="bg-[var(--bg-main)] text-[var(--text-primary)] py-3 sm:py-10">
+    <main className="expo-page-bg text-[var(--text-primary)] py-3 sm:py-10">
       <div className="mx-auto w-full max-w-[var(--max-content)] px-3.5 sm:px-7 lg:px-8 space-y-3 sm:space-y-6">
         <div className="flex items-center justify-between">
           <button

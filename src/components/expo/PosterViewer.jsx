@@ -105,7 +105,7 @@ export default function PosterViewer({ poster, compact = false }) {
             type="button"
             onClick={() => setFullscreenOpen(true)}
             aria-label="Open full-size poster preview"
-            className="block w-full bg-[var(--bg-secondary)] p-4 sm:p-6 text-center"
+            className="pdf-stage block w-full p-4 sm:p-6 text-center"
           >
             <img
               src={imageUrl}

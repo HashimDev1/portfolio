@@ -30,6 +30,17 @@
   --arch-pill-text: #9ca3af;
   --arch-code-bg: #08090b;
   --arch-code-text: #d4d4d8;
+
+  /* Expo & PDF Viewer Surface Tokens (Dark) */
+  --expo-bg: #07090d;
+  --expo-wash: rgba(56, 189, 248, 0.08);
+  --pdf-stage-bg: #0d1117;
+  --pdf-stage-dot: rgba(148, 163, 184, 0.14);
+  --pdf-stage-glow: rgba(56, 189, 248, 0.06);
+  --pdf-sheet-border: rgba(255, 255, 255, 0.12);
+  --pdf-sheet-shadow:
+    0 28px 56px -18px rgba(0, 0, 0, 0.72),
+    0 8px 20px -8px rgba(0, 0, 0, 0.48);
 }
 
 [data-theme="light"] {
@@ -59,6 +70,17 @@
   --arch-pill-text: #475569;
   --arch-code-bg: #f4f4f5;
   --arch-code-text: #18181b;
+
+  /* Expo & PDF Viewer Surface Tokens (Light) */
+  --expo-bg: #f6f8fb;
+  --expo-wash: rgba(2, 132, 199, 0.065);
+  --pdf-stage-bg: #eaeef4;
+  --pdf-stage-dot: rgba(15, 23, 42, 0.11);
+  --pdf-stage-glow: rgba(255, 255, 255, 0.65);
+  --pdf-sheet-border: rgba(15, 23, 42, 0.09);
+  --pdf-sheet-shadow:
+    0 24px 48px -20px rgba(15, 23, 42, 0.24),
+    0 6px 16px -6px rgba(15, 23, 42, 0.1);
 }
 
 html {
@@ -121,6 +143,36 @@ h4,
   background-color: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-card);
+}
+
+.expo-page-bg {
+  background-color: var(--expo-bg);
+  background-image: radial-gradient(
+    ellipse 85% 420px at 50% 0%,
+    var(--expo-wash),
+    transparent 72%
+  );
+  background-repeat: no-repeat;
+}
+
+.pdf-stage {
+  background-color: var(--pdf-stage-bg);
+  background-image:
+    radial-gradient(
+      ellipse 70% 80% at 50% 50%,
+      var(--pdf-stage-glow),
+      transparent 75%
+    ),
+    radial-gradient(var(--pdf-stage-dot) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    22px 22px;
+  box-shadow: inset 0 1px 0 rgba(15, 23, 42, 0.04);
+}
+
+.pdf-sheet {
+  border: 1px solid var(--pdf-sheet-border);
+  box-shadow: var(--pdf-sheet-shadow);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -128,7 +128,7 @@ function PdfCanvasPage({ pdfDoc, pageNumber, containerWidth, fitHeight, zoom }) 
 
   return (
     <div
-      className={`relative mx-auto overflow-hidden rounded-[6px] border border-black/10 bg-white shadow-sm ${
+      className={`pdf-sheet relative mx-auto overflow-hidden rounded-[6px] bg-white ${
         zoom <= 1 ? "w-fit max-w-full" : "w-fit max-w-none"
       } ${!rendered ? "min-h-[260px] min-w-[200px]" : ""}`}
     >
@@ -458,8 +458,8 @@ export default function PdfResourceViewer({
       {/* Inline Rendered PDF Viewer */}
       <div
         ref={viewerRef}
-        className={`bg-[var(--bg-secondary)] p-2 sm:p-3 overflow-auto ${
-          compact ? "max-h-[500px]" : zoom > 1 ? "max-h-[78vh]" : ""
+        className={`pdf-stage p-3 sm:p-5 overflow-auto ${
+          compact ? "max-h-[508px]" : zoom > 1 ? "max-h-[78vh]" : ""
         }`}
       >
         {isDocLoading && (
