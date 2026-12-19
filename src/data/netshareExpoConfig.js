@@ -175,8 +175,7 @@ export const netshareExpoConfig = {
 
   /**
    * Team members & CVs.
-   * To add Saqlain's CV: copy the PDF to `public/expo/netshare/saqlain-cv.pdf`
-   * and set `cvUrl: "/expo/netshare/saqlain-cv.pdf"`.
+   * Replace the PDF in `public/` and update `cvUrl` here without changing routes or QR codes.
    */
   team: {
     hashim: {
@@ -198,18 +197,18 @@ export const netshareExpoConfig = {
     saqlain: {
       id: "saqlain",
       name: "Saqlain Mushtaq",
-      role: "Project Co-Author & Software Engineer",
+      role: "Full-Stack Developer",
       route: EXPO_ROUTES.saqlainCv,
       avatar: null,
       initials: "SM",
-      email: null,
+      email: "mushtaqsaqlain064@gmail.com",
       githubUrl: null,
-      linkedinUrl: null, // Add Saqlain's LinkedIn URL here when ready
-      cvUrl: null, // Set to "/expo/netshare/saqlain-cv.pdf" after uploading the PDF
-      cvFileName: "Saqlain_Mushtaq_CV.pdf",
-      cvSetupHint: "public/expo/netshare/saqlain-cv.pdf",
+      linkedinUrl: "https://www.linkedin.com/in/saqlain-mushtaq-871868269/",
+      cvUrl: "/Saqlain_Mushtaq_Resume.pdf",
+      cvFileName: "Saqlain_Mushtaq_Resume.pdf",
+      cvSetupHint: "public/Saqlain_Mushtaq_Resume.pdf",
       focus:
-        "NetShare Career Expo co-author contributing to system development, testing, documentation, and project presentation.",
+        "Frontend and backend development for NetShare — React/Vite portals, Node.js/Express REST API, MongoDB/Redis, and Flutter Android integration.",
     },
   },
 

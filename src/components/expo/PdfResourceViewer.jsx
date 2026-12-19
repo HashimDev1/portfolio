@@ -315,23 +315,25 @@ export default function PdfResourceViewer({
 
   return (
     <div className="studio-card overflow-hidden">
-      {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-3 sm:px-5">
-        <div className="flex min-w-0 items-center gap-2">
-          <FileText size={16} className="shrink-0 text-[var(--accent)]" />
-          <span className="truncate text-sm font-medium text-[var(--text-primary)]">
-            {title}
-          </span>
+      {/* Toolbar: compact 2-row on mobile, single row on desktop */}
+      <div className="flex flex-col gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-5 sm:py-3">
+        <div className="flex min-w-0 items-center justify-between gap-2 sm:justify-start">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+            <FileText size={15} className="shrink-0 text-[var(--accent)]" />
+            <span className="truncate text-xs sm:text-sm font-medium text-[var(--text-primary)]">
+              {title}
+            </span>
+          </div>
           {isDocReady && (
-            <span className="shrink-0 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
+            <span className="shrink-0 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2 py-0.5 text-[10px] sm:text-[11px] font-medium text-[var(--text-secondary)]">
               {pdfState.numPages} {pdfState.numPages === 1 ? "page" : "pages"}
             </span>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center justify-between gap-1.5 sm:justify-end sm:gap-2">
           {isDocReady && (
-            <div className="inline-flex items-center rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-card)]">
+            <div className="inline-flex shrink-0 items-center rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-card)]">
               <button
                 type="button"
                 onClick={() =>
@@ -339,15 +341,15 @@ export default function PdfResourceViewer({
                 }
                 disabled={zoom <= MIN_ZOOM}
                 aria-label="Zoom out"
-                className="inline-flex h-9 w-8 items-center justify-center text-[var(--text-primary)] transition-opacity hover:bg-[var(--surface-hover)] disabled:opacity-35"
+                className="inline-flex h-8 w-7 sm:h-9 sm:w-8 items-center justify-center text-[var(--text-primary)] transition-opacity hover:bg-[var(--surface-hover)] disabled:opacity-35"
               >
-                <ZoomOut size={14} />
+                <ZoomOut size={13} />
               </button>
               <button
                 type="button"
                 onClick={() => setZoom(1)}
                 title="Reset zoom"
-                className="min-w-[44px] px-1 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                className="min-w-[38px] sm:min-w-[44px] px-0.5 text-[11px] sm:text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
                 {Math.round(zoom * 100)}%
               </button>
@@ -358,38 +360,42 @@ export default function PdfResourceViewer({
                 }
                 disabled={zoom >= MAX_ZOOM}
                 aria-label="Zoom in"
-                className="inline-flex h-9 w-8 items-center justify-center text-[var(--text-primary)] transition-opacity hover:bg-[var(--surface-hover)] disabled:opacity-35"
+                className="inline-flex h-8 w-7 sm:h-9 sm:w-8 items-center justify-center text-[var(--text-primary)] transition-opacity hover:bg-[var(--surface-hover)] disabled:opacity-35"
               >
-                <ZoomIn size={14} />
+                <ZoomIn size={13} />
               </button>
             </div>
           )}
 
-          <a
-            href={url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
-          >
-            <ExternalLink size={14} />
-            <span>View Full PDF</span>
-          </a>
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <a
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-8 sm:h-9 items-center gap-1.5 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 sm:px-3 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
+            >
+              <ExternalLink size={13} />
+              <span className="sm:hidden">Open</span>
+              <span className="hidden sm:inline">View Full PDF</span>
+            </a>
 
-          <a
-            href={url}
-            download={fileName}
-            className="inline-flex h-9 items-center gap-1.5 rounded-[8px] bg-[var(--text-primary)] px-3.5 text-xs font-semibold text-[var(--bg-main)] transition-opacity hover:opacity-90"
-          >
-            <Download size={14} />
-            <span>Download PDF</span>
-          </a>
+            <a
+              href={url}
+              download={fileName}
+              className="inline-flex h-8 sm:h-9 items-center gap-1.5 rounded-[8px] bg-[var(--text-primary)] px-2.5 sm:px-3.5 text-xs font-semibold text-[var(--bg-main)] transition-opacity hover:opacity-90"
+            >
+              <Download size={13} />
+              <span className="sm:hidden">Download</span>
+              <span className="hidden sm:inline">Download PDF</span>
+            </a>
+          </div>
         </div>
       </div>
 
       {/* Inline Rendered PDF Viewer */}
       <div
         ref={viewerRef}
-        className={`bg-[var(--bg-secondary)] p-3 sm:p-5 overflow-x-auto ${
+        className={`bg-[var(--bg-secondary)] p-1.5 sm:p-5 overflow-x-auto ${
           compact ? "max-h-[520px] overflow-y-auto" : ""
         }`}
       >
