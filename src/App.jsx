@@ -10,6 +10,11 @@ import Contact from "./components/Contact";
 import Footer from "./components/Footer";
 import ProjectCaseStudy from "./components/ProjectCaseStudy";
 import WorkArchive from "./components/WorkArchive";
+import NetShareExpoHub from "./components/expo/NetShareExpoHub";
+import ExpoCvPage from "./components/expo/ExpoCvPage";
+import ExpoPosterPage from "./components/expo/ExpoPosterPage";
+import ExpoVideoPage from "./components/expo/ExpoVideoPage";
+import { EXPO_ROUTES } from "./data/netshareExpoConfig";
 import { useRouter } from "./context/routerStore";
 
 export default function App() {
@@ -19,29 +24,42 @@ export default function App() {
   const workMatch = pathname.match(/^\/work\/([^/]+)$/);
   const isWorkArchive = pathname === "/work";
 
+  let content;
+  if (pathname === EXPO_ROUTES.hub) {
+    content = <NetShareExpoHub />;
+  } else if (pathname === EXPO_ROUTES.hashimCv) {
+    content = <ExpoCvPage memberId="hashim" />;
+  } else if (pathname === EXPO_ROUTES.saqlainCv) {
+    content = <ExpoCvPage memberId="saqlain" />;
+  } else if (pathname === EXPO_ROUTES.poster) {
+    content = <ExpoPosterPage />;
+  } else if (pathname === EXPO_ROUTES.video) {
+    content = <ExpoVideoPage />;
+  } else if (workMatch) {
+    content = <ProjectCaseStudy key={workMatch[1]} slug={workMatch[1]} />;
+  } else if (isWorkArchive) {
+    content = <WorkArchive />;
+  } else {
+    content = (
+      <main>
+        <Hero />
+        <Services onSelectService={setSelectedService} />
+        <SelectedWork />
+        <WhyWorkWithMe />
+        <Process />
+        <About />
+        <Contact
+          preselectedService={selectedService}
+          onClearService={() => setSelectedService("")}
+        />
+      </main>
+    );
+  }
+
   return (
     <div className="min-h-screen overflow-x-hidden bg-[var(--bg-main)] text-[var(--text-primary)]">
       <Navbar />
-
-      {workMatch ? (
-        <ProjectCaseStudy key={workMatch[1]} slug={workMatch[1]} />
-      ) : isWorkArchive ? (
-        <WorkArchive />
-      ) : (
-        <main>
-          <Hero />
-          <Services onSelectService={setSelectedService} />
-          <SelectedWork />
-          <WhyWorkWithMe />
-          <Process />
-          <About />
-          <Contact
-            preselectedService={selectedService}
-            onClearService={() => setSelectedService("")}
-          />
-        </main>
-      )}
-
+      {content}
       <Footer />
     </div>
   );
