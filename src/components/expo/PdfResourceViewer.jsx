@@ -105,8 +105,8 @@ function PdfCanvasPage({ pdfDoc, pageNumber, containerWidth, zoom }) {
   return (
     <div
       className={`relative mx-auto overflow-hidden rounded-[6px] border border-black/10 bg-white shadow-sm ${
-        zoom <= 1 ? "w-full max-w-full" : "w-fit max-w-none"
-      } ${!rendered ? "min-h-[260px]" : ""}`}
+        zoom <= 1 ? "w-fit max-w-full" : "w-fit max-w-none"
+      } ${!rendered ? "min-h-[260px] min-w-[200px]" : ""}`}
     >
       {!rendered && (
         <div className="absolute inset-0 flex items-center justify-center bg-white text-neutral-500">
@@ -136,6 +136,7 @@ export default function PdfResourceViewer({
   missingDescription = "This permanent page is ready. Once the PDF file is uploaded and configured, it will appear here automatically without changing the QR code.",
   setupHint = null,
   compact = false,
+  maxPageWidth = 640,
 }) {
   const [checkResult, setCheckResult] = useState({
     url: null,
@@ -204,7 +205,7 @@ export default function PdfResourceViewer({
         parseFloat(nodeStyle.paddingRight || "0");
       // Subtract a 2px safety cushion for the page border.
       const inner = Math.floor(cardRect.width - borderX - padX - 2);
-      const next = Math.max(0, Math.min(inner, 900));
+      const next = Math.max(0, Math.min(inner, maxPageWidth));
       setContainerWidth((prev) =>
         prev === 0 || Math.abs(next - prev) >= 4 ? next : prev
       );
@@ -223,7 +224,7 @@ export default function PdfResourceViewer({
       if (ro) ro.disconnect();
       window.removeEventListener("resize", updateWidth);
     };
-  }, [status]);
+  }, [status, maxPageWidth]);
 
   // 3. Load PDF document with PDF.js for universal inline rendering.
   useEffect(() => {
