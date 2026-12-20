@@ -237,6 +237,56 @@ h4,
   outline: none;
 }
 
+/* Dedicated NetShare Showcase Palette — Deep Forest Green, Emerald & Warm Ivory */
+.ns-showcase {
+  --ns-bg: #faf8f3;
+  --ns-surface: #ffffff;
+  --ns-surface-alt: #f2efe7;
+  --ns-forest: #0b241b;
+  --ns-forest-elev: #123528;
+  --ns-forest-line: rgba(167, 243, 208, 0.18);
+  --ns-border: #d9dfd9;
+  --ns-border-strong: #b8c5bc;
+  --ns-text: #10201a;
+  --ns-text-secondary: #43574f;
+  --ns-text-muted: #62756d;
+  --ns-emerald: #059669;
+  --ns-emerald-bright: #10b981;
+  --ns-emerald-soft: #ecfdf5;
+  --ns-emerald-line: rgba(5, 150, 105, 0.28);
+  --ns-ivory: #f8f5ee;
+  --ns-ivory-muted: #c1d4cb;
+  --ns-gated-bg: #f1f0eb;
+  --ns-gated-text: #565d58;
+  --ns-gated-border: #d4d6d1;
+
+  background-color: var(--ns-bg);
+  color: var(--ns-text);
+}
+
+[data-theme="dark"] .ns-showcase {
+  --ns-bg: #071410;
+  --ns-surface: #0c1f19;
+  --ns-surface-alt: #102921;
+  --ns-forest: #06110d;
+  --ns-forest-elev: #0d261e;
+  --ns-forest-line: rgba(110, 231, 183, 0.18);
+  --ns-border: #1e3a30;
+  --ns-border-strong: #2d5547;
+  --ns-text: #f3f0e8;
+  --ns-text-secondary: #a8bfb4;
+  --ns-text-muted: #7f9a8e;
+  --ns-emerald: #34d399;
+  --ns-emerald-bright: #10b981;
+  --ns-emerald-soft: rgba(16, 185, 129, 0.12);
+  --ns-emerald-line: rgba(52, 211, 153, 0.3);
+  --ns-ivory: #f8f5ee;
+  --ns-ivory-muted: #b5cdc2;
+  --ns-gated-bg: rgba(168, 191, 180, 0.08);
+  --ns-gated-text: #b3c2ba;
+  --ns-gated-border: rgba(168, 191, 180, 0.24);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

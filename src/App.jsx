@@ -14,7 +14,9 @@ import NetShareExpoHub from "./components/expo/NetShareExpoHub";
 import ExpoCvPage from "./components/expo/ExpoCvPage";
 import ExpoPosterPage from "./components/expo/ExpoPosterPage";
 import ExpoVideoPage from "./components/expo/ExpoVideoPage";
+import NetShareShowcasePage from "./components/showcase/NetShareShowcasePage";
 import { EXPO_ROUTES } from "./data/netshareExpoConfig";
+import { NETSHARE_SHOWCASE_ROUTE } from "./data/netshareShowcaseData";
 import { useRouter } from "./context/routerStore";
 
 export default function App() {
@@ -25,7 +27,9 @@ export default function App() {
   const isWorkArchive = pathname === "/work";
 
   let content;
-  if (pathname === EXPO_ROUTES.hub) {
+  if (pathname === NETSHARE_SHOWCASE_ROUTE) {
+    content = <NetShareShowcasePage />;
+  } else if (pathname === EXPO_ROUTES.hub) {
     content = <NetShareExpoHub />;
   } else if (pathname === EXPO_ROUTES.hashimCv) {
     content = <ExpoCvPage memberId="hashim" />;
