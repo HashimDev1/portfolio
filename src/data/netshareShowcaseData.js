@@ -158,9 +158,10 @@ export const netshareShowcaseData = {
       caption: "Filterable client workspace displaying settled regional runs.",
     },
     {
-      src: "/projects/netshare-mobile-node.webp",
+      src: "/projects/netshare-mobile-wallet.webp",
       title: "Android Node App",
-      caption: "Consent-first Flutter companion app with bandwidth limits and telemetry.",
+      caption: "Companion Flutter app showing contributor ledger and payout tracking.",
+      portrait: true,
     },
   ],
 

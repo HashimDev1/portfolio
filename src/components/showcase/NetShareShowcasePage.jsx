@@ -115,15 +115,14 @@ export default function NetShareShowcasePage() {
 
   return (
     <main className="ns-showcase">
-      {/* SECTION A — Project Hero (Deep Forest Green anchor with subtle network motif) */}
+      {/* SECTION A — Project Hero (Deep Forest Green anchor) */}
       <section
         id="overview"
         className="relative overflow-hidden border-b border-[var(--ns-forest-line)] bg-[var(--ns-forest)] text-[var(--ns-ivory)]"
       >
-        {/* Subtle distributed network SVG graphic */}
-        <NetShareNetworkGraphic className="pointer-events-none absolute -right-16 top-0 hidden h-[360px] w-[520px] opacity-80 lg:block" />
+        <NetShareNetworkGraphic className="pointer-events-none absolute -right-16 top-0 hidden h-[360px] w-[520px] opacity-65 lg:block" />
 
-        <div className="container-studio relative pt-6 pb-12 sm:pt-8 sm:pb-16 lg:pb-20">
+        <div className="container-studio relative pt-6 pb-10 sm:pt-8 sm:pb-12 lg:pb-14">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
@@ -134,30 +133,28 @@ export default function NetShareShowcasePage() {
               <span>Portfolio</span>
             </button>
 
-            <span className="inline-flex items-center gap-2 rounded-full border border-[var(--ns-forest-line)] bg-[var(--ns-forest-elev)] px-3 py-1 text-xs font-medium text-emerald-200">
-              <span
-                aria-hidden="true"
-                className="h-1.5 w-1.5 rounded-full bg-[#34D399]"
-              />
+            <span className="text-xs font-medium text-emerald-200/90">
               {hero.eyebrow}
             </span>
           </div>
 
-          <div className="mt-8 grid items-center gap-10 lg:mt-12 lg:grid-cols-12 lg:gap-12">
+          <div className="mt-8 grid items-center gap-8 lg:mt-10 lg:grid-cols-12 lg:gap-12">
             <div className="min-w-0 lg:col-span-6 space-y-5">
               <div>
-                <p className="font-mono text-xs font-medium tracking-[0.16em] text-emerald-300">
+                <p className="font-mono text-xs font-medium tracking-[0.14em] text-emerald-300">
                   {hero.name}
                 </p>
-                <h1 className="font-display mt-2 text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-[3.5rem] lg:leading-[1.06]">
-                  {hero.tagline}
+                <h1 className="font-display mt-2.5 text-4xl font-semibold tracking-tight text-white sm:text-5xl lg:text-[3.5rem] lg:leading-[1.05]">
+                  Real Networks.
+                  <br />
+                  Real Results.
                 </h1>
-                <p className="font-display mt-3 text-lg font-medium text-emerald-100/95 sm:text-xl">
+                <p className="font-display mt-3 text-lg font-medium text-emerald-100/90 sm:text-xl">
                   {hero.subtitle}
                 </p>
               </div>
 
-              <p className="max-w-xl text-sm leading-7 text-[var(--ns-ivory-muted)] sm:text-base">
+              <p className="max-w-xl text-sm leading-7 text-[var(--ns-ivory-muted)] sm:text-[15px]">
                 {hero.intro}
               </p>
 
@@ -175,9 +172,9 @@ export default function NetShareShowcasePage() {
                 <button
                   type="button"
                   onClick={() => scrollToSection("architecture")}
-                  className="inline-flex h-11 items-center gap-2 rounded-[10px] border border-[var(--ns-forest-line)] bg-[var(--ns-forest-elev)] px-5 text-sm font-medium text-white transition-colors hover:border-emerald-300/45"
+                  className="inline-flex h-11 items-center rounded-[10px] border border-[var(--ns-forest-line)] bg-[var(--ns-forest-elev)] px-5 text-sm font-medium text-white transition-colors hover:border-emerald-300/45"
                 >
-                  <span>View Architecture</span>
+                  View Architecture
                 </button>
 
                 <button
@@ -192,39 +189,39 @@ export default function NetShareShowcasePage() {
             </div>
 
             <div className="min-w-0 lg:col-span-6">
-              <div className="overflow-hidden rounded-[16px] border border-[var(--ns-forest-line)] bg-[#060E0B]">
+              <div className="overflow-hidden rounded-[14px] border border-[var(--ns-forest-line)] bg-[#060E0B]">
                 <img
                   src={hero.heroImage}
                   alt={hero.heroImageAlt}
                   className="aspect-[16/10] w-full object-cover object-top"
                 />
               </div>
-              <p className="mt-2.5 flex items-center justify-between font-mono text-[11px] text-[var(--ns-ivory-muted)]">
+              <div className="mt-2.5 flex items-center justify-between text-xs text-[var(--ns-ivory-muted)]">
                 <span>Live web platform</span>
-                <span>netshare-kohl.vercel.app</span>
-              </p>
+                <span className="font-mono text-[11px]">netshare-kohl.vercel.app</span>
+              </div>
             </div>
           </div>
 
-          {/* Quiet in-page index */}
+          {/* Single-line scrollable section navigation */}
           <nav
             aria-label="NetShare page sections"
-            className="mt-10 flex flex-wrap gap-x-6 gap-y-2 border-t border-[var(--ns-forest-line)] pt-5 text-xs font-medium text-[var(--ns-ivory-muted)] sm:text-sm"
+            className="mt-10 flex items-center gap-6 overflow-x-auto border-t border-[var(--ns-forest-line)] pt-5 text-sm font-medium text-[var(--ns-ivory-muted)] whitespace-nowrap"
           >
             {[
-              ["problem", "01 Problem"],
-              ["architecture", "02 Architecture"],
-              ["capabilities", "03 Capabilities"],
-              ["differentiators", "04 Strengths"],
-              ["stack", "05 Tech Stack"],
-              ["team", "06 Team"],
-              ["links", "07 Links"],
+              ["problem", "Problem"],
+              ["architecture", "Architecture"],
+              ["capabilities", "Capabilities"],
+              ["differentiators", "Strengths"],
+              ["stack", "Tech Stack"],
+              ["team", "Team"],
+              ["links", "Links"],
             ].map(([id, label]) => (
               <button
                 key={id}
                 type="button"
                 onClick={() => scrollToSection(id)}
-                className="transition-colors hover:text-emerald-300"
+                className="shrink-0 transition-colors hover:text-emerald-300"
               >
                 {label}
               </button>
@@ -241,12 +238,12 @@ export default function NetShareShowcasePage() {
       >
         <div className="container-studio grid gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-4 space-y-3">
-            <p className="font-mono text-xs font-medium text-[var(--ns-emerald)]">
-              01 · The Problem We Solve
+            <p className="text-sm font-medium text-[var(--ns-emerald)]">
+              The problem
             </p>
             <h2
               id="ns-problem-heading"
-              className="font-display text-3xl font-bold leading-tight text-[var(--ns-text)] sm:text-4xl"
+              className="font-display text-3xl font-semibold leading-tight text-[var(--ns-text)] sm:text-[2.25rem]"
             >
               One datacenter cannot reflect every real user.
             </h2>
@@ -262,10 +259,10 @@ export default function NetShareShowcasePage() {
                 className="grid gap-2 py-5 sm:grid-cols-12 sm:gap-6"
               >
                 <div className="flex items-start gap-3 sm:col-span-6">
-                  <span className="mt-0.5 font-mono text-xs font-medium text-[var(--ns-emerald)]">
+                  <span className="mt-1 font-mono text-xs text-[var(--ns-emerald)]">
                     {item.index}
                   </span>
-                  <p className="font-display text-base font-semibold leading-snug text-[var(--ns-text)]">
+                  <p className="font-display text-[15px] font-semibold leading-snug text-[var(--ns-text)]">
                     {item.challenge}
                   </p>
                 </div>
@@ -278,7 +275,7 @@ export default function NetShareShowcasePage() {
         </div>
       </section>
 
-      {/* SECTION C — How NetShare Works (Architecture Diagram + Real Captures) */}
+      {/* SECTION C — How NetShare Works */}
       <section
         id="architecture"
         aria-labelledby="ns-arch-heading"
@@ -287,27 +284,27 @@ export default function NetShareShowcasePage() {
         <div className="container-studio space-y-10">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div className="max-w-2xl space-y-2.5">
-              <p className="font-mono text-xs font-medium text-[var(--ns-emerald)]">
-                02 · How NetShare Works
+              <p className="text-sm font-medium text-[var(--ns-emerald)]">
+                How it works
               </p>
               <h2
                 id="ns-arch-heading"
-                className="font-display text-3xl font-bold leading-tight text-[var(--ns-text)] sm:text-4xl"
+                className="font-display text-3xl font-semibold leading-tight text-[var(--ns-text)] sm:text-[2.25rem]"
               >
                 Cloud execution and distributed nodes in one pipeline.
               </h2>
               <p className="text-sm leading-6 text-[var(--ns-text-secondary)] sm:text-base">
-                Every stage below reflects the implemented architecture — click any block to inspect its role and guardrails.
+                Every stage reflects the implemented system — select any block to inspect its role and guardrails.
               </p>
             </div>
 
             <div className="flex flex-wrap gap-2 text-xs text-[var(--ns-text-secondary)]">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--ns-border)] bg-[var(--ns-surface)] px-3 py-1">
-                <span className="h-2 w-2 rounded-full bg-[var(--ns-text-muted)]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--ns-text-muted)]" />
                 Cloud / Fallback
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--ns-emerald-line)] bg-[var(--ns-emerald-soft)] px-3 py-1 text-[var(--ns-emerald)]">
-                <span className="h-2 w-2 rounded-full bg-[var(--ns-emerald)]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--ns-emerald)]" />
                 Opt-in Android Nodes
               </span>
             </div>
@@ -315,14 +312,14 @@ export default function NetShareShowcasePage() {
 
           <NetShareArchitectureDiagram stages={workflowStages} />
 
-          {/* Real verified product screenshots */}
+          {/* Verified Product Interface Captures — eager loaded for instant QR/print previews */}
           <div className="space-y-4 border-t border-[var(--ns-border)] pt-8">
             <div className="flex items-baseline justify-between gap-4">
               <h3 className="font-display text-lg font-semibold text-[var(--ns-text)]">
-                Product Interface Captures
+                Interface captures
               </h3>
-              <span className="font-mono text-[11px] text-[var(--ns-text-muted)]">
-                Click to expand
+              <span className="text-xs text-[var(--ns-text-muted)]">
+                Select any capture to enlarge
               </span>
             </div>
 
@@ -338,8 +335,11 @@ export default function NetShareShowcasePage() {
                     <img
                       src={shot.src}
                       alt={shot.title}
-                      loading="lazy"
-                      className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
+                      className={`h-full w-full transition-transform duration-300 group-hover:scale-[1.02] ${
+                        shot.portrait
+                          ? "object-contain py-1.5"
+                          : "object-cover object-top"
+                      }`}
                     />
                     <span className="absolute right-2.5 top-2.5 inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-black/55 text-white opacity-0 transition-opacity group-hover:opacity-100">
                       <Maximize2 size={13} />
@@ -360,7 +360,7 @@ export default function NetShareShowcasePage() {
         </div>
       </section>
 
-      {/* SECTION D — Existing Platform Capabilities (All 9 Service Families) */}
+      {/* SECTION D — Nine Existing Platform Capabilities */}
       <section
         id="capabilities"
         aria-labelledby="ns-cap-heading"
@@ -369,17 +369,17 @@ export default function NetShareShowcasePage() {
         <div className="container-studio space-y-8">
           <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
             <div className="max-w-2xl space-y-2.5">
-              <p className="font-mono text-xs font-medium text-[var(--ns-emerald)]">
-                03 · Existing Platform Capabilities
+              <p className="text-sm font-medium text-[var(--ns-emerald)]">
+                Platform capabilities
               </p>
               <h2
                 id="ns-cap-heading"
-                className="font-display text-3xl font-bold leading-tight text-[var(--ns-text)] sm:text-4xl"
+                className="font-display text-3xl font-semibold leading-tight text-[var(--ns-text)] sm:text-[2.25rem]"
               >
                 Nine website intelligence service families.
               </h2>
               <p className="text-sm leading-6 text-[var(--ns-text-secondary)] sm:text-base">
-                Status labels honestly distinguish implemented core checks from feature-gated modules kept disabled by default pending egress isolation.
+                Status labels distinguish implemented core checks from feature-gated modules kept disabled by default pending egress isolation.
               </p>
             </div>
 
@@ -409,7 +409,7 @@ export default function NetShareShowcasePage() {
             </div>
           </div>
 
-          <div className="grid overflow-hidden rounded-[16px] border border-[var(--ns-border)] bg-[var(--ns-border)] gap-px sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-px overflow-hidden rounded-[16px] border border-[var(--ns-border)] bg-[var(--ns-border)] sm:grid-cols-2 lg:grid-cols-3">
             {visibleCapabilities.map((cap) => {
               const Icon = CAPABILITY_ICONS[cap.icon] || Globe;
               const isImpl = cap.status === "implemented";
@@ -417,32 +417,26 @@ export default function NetShareShowcasePage() {
               return (
                 <article
                   key={cap.id}
-                  className="flex h-full flex-col justify-between bg-[var(--ns-surface)] p-6"
+                  className="flex h-full flex-col justify-between bg-[var(--ns-surface)] p-5 sm:p-6"
                 >
                   <div className="space-y-3">
-                    <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center justify-between gap-3">
                       <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] border border-[var(--ns-border)] bg-[var(--ns-surface-alt)] text-[var(--ns-emerald)]">
-                        <Icon size={17} strokeWidth={1.75} />
+                        <Icon size={17} strokeWidth={1.6} />
                       </span>
 
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
+                        className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
                           isImpl
                             ? "border-[var(--ns-emerald-line)] bg-[var(--ns-emerald-soft)] text-[var(--ns-emerald)]"
                             : "border-[var(--ns-gated-border)] bg-[var(--ns-gated-bg)] text-[var(--ns-gated-text)]"
                         }`}
                       >
-                        <span
-                          aria-hidden="true"
-                          className={`h-1.5 w-1.5 rounded-full ${
-                            isImpl ? "bg-[var(--ns-emerald)]" : "bg-current opacity-60"
-                          }`}
-                        />
                         {cap.statusLabel}
                       </span>
                     </div>
 
-                    <h3 className="font-display text-lg font-semibold text-[var(--ns-text)]">
+                    <h3 className="font-display text-base font-semibold text-[var(--ns-text)] sm:text-[17px]">
                       {cap.name}
                     </h3>
 
@@ -476,7 +470,7 @@ export default function NetShareShowcasePage() {
         </div>
       </section>
 
-      {/* SECTION E — What Makes NetShare Different? */}
+      {/* SECTION E — What Makes NetShare Different */}
       <section
         id="differentiators"
         aria-labelledby="ns-diff-heading"
@@ -484,12 +478,12 @@ export default function NetShareShowcasePage() {
       >
         <div className="container-studio grid gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-4 space-y-2.5">
-            <p className="font-mono text-xs font-medium text-[var(--ns-emerald)]">
-              04 · What Makes NetShare Different
+            <p className="text-sm font-medium text-[var(--ns-emerald)]">
+              Why it is different
             </p>
             <h2
               id="ns-diff-heading"
-              className="font-display text-3xl font-bold leading-tight text-[var(--ns-text)] sm:text-4xl"
+              className="font-display text-3xl font-semibold leading-tight text-[var(--ns-text)] sm:text-[2.25rem]"
             >
               Built for verifiable, consent-first testing.
             </h2>
@@ -502,9 +496,9 @@ export default function NetShareShowcasePage() {
             {differentiators.map((item, idx) => (
               <div
                 key={item.title}
-                className="border-t border-[var(--ns-border-strong)] pt-4 space-y-1.5"
+                className="space-y-1.5 border-t border-[var(--ns-border-strong)] pt-4"
               >
-                <span className="font-mono text-[11px] font-medium text-[var(--ns-emerald)]">
+                <span className="font-mono text-[11px] text-[var(--ns-emerald)]">
                   0{idx + 1}
                 </span>
                 <h3 className="font-display text-base font-semibold text-[var(--ns-text)]">
@@ -519,7 +513,7 @@ export default function NetShareShowcasePage() {
         </div>
       </section>
 
-      {/* SECTION F — Technology Stack (6 verified categories) */}
+      {/* SECTION F — Verified Technology Stack */}
       <section
         id="stack"
         aria-labelledby="ns-stack-heading"
@@ -527,17 +521,17 @@ export default function NetShareShowcasePage() {
       >
         <div className="container-studio space-y-8">
           <div className="max-w-2xl space-y-2.5">
-            <p className="font-mono text-xs font-medium text-[var(--ns-emerald)]">
-              05 · Technology Stack
+            <p className="text-sm font-medium text-[var(--ns-emerald)]">
+              Technology stack
             </p>
             <h2
               id="ns-stack-heading"
-              className="font-display text-3xl font-bold leading-tight text-[var(--ns-text)] sm:text-4xl"
+              className="font-display text-3xl font-semibold leading-tight text-[var(--ns-text)] sm:text-[2.25rem]"
             >
               Verified implementation stack.
             </h2>
             <p className="text-sm leading-6 text-[var(--ns-text-secondary)] sm:text-base">
-              Only technologies documented in the project implementation and team engineering records are listed.
+              Only technologies verified in the project documentation and team records are listed.
             </p>
           </div>
 
@@ -566,31 +560,30 @@ export default function NetShareShowcasePage() {
         </div>
       </section>
 
-      {/* SECTIONS G & H — Project Team & Project Supervisor */}
+      {/* SECTIONS G & H — Team & Project Supervisor */}
       <section
         id="team"
         aria-labelledby="ns-team-heading"
         className="border-b border-[var(--ns-border)] bg-[var(--ns-surface-alt)] py-16 lg:py-20"
       >
-        <div className="container-studio space-y-10">
+        <div className="container-studio space-y-8">
           <div className="max-w-2xl space-y-2.5">
-            <p className="font-mono text-xs font-medium text-[var(--ns-emerald)]">
-              06 · Project Team &amp; Supervision
+            <p className="text-sm font-medium text-[var(--ns-emerald)]">
+              Project team
             </p>
             <h2
               id="ns-team-heading"
-              className="font-display text-3xl font-bold leading-tight text-[var(--ns-text)] sm:text-4xl"
+              className="font-display text-3xl font-semibold leading-tight text-[var(--ns-text)] sm:text-[2.25rem]"
             >
               The people behind NetShare.
             </h2>
           </div>
 
-          {/* Team Members */}
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className="grid gap-5 md:grid-cols-2">
             {team.map((member) => (
               <article
                 key={member.id}
-                className="flex h-full flex-col justify-between rounded-[16px] border border-[var(--ns-border)] bg-[var(--ns-surface)] p-6 sm:p-7"
+                className="flex h-full flex-col justify-between rounded-[16px] border border-[var(--ns-border)] bg-[var(--ns-surface)] p-6"
               >
                 <div className="space-y-4">
                   <div className="flex items-center gap-4">
@@ -598,21 +591,20 @@ export default function NetShareShowcasePage() {
                       <img
                         src={member.avatar}
                         alt={member.name}
-                        loading="lazy"
                         className="h-14 w-14 shrink-0 rounded-[12px] border border-[var(--ns-border)] object-cover object-top"
                       />
                     ) : (
-                      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[12px] border border-[var(--ns-emerald-line)] bg-[var(--ns-emerald-soft)] font-display text-lg font-bold text-[var(--ns-emerald)]">
+                      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[12px] border border-[var(--ns-emerald-line)] bg-[var(--ns-emerald-soft)] font-display text-lg font-semibold text-[var(--ns-emerald)]">
                         {member.initials}
                       </div>
                     )}
 
                     <div className="min-w-0">
-                      <h3 className="font-display text-xl font-bold text-[var(--ns-text)]">
+                      <h3 className="font-display text-xl font-semibold text-[var(--ns-text)]">
                         {member.name}
                       </h3>
                       <p className="text-xs font-medium text-[var(--ns-text-muted)]">
-                        Developer · COMSATS University Islamabad
+                        COMSATS University Islamabad
                       </p>
                     </div>
                   </div>
@@ -628,7 +620,7 @@ export default function NetShareShowcasePage() {
                       href={member.linkedinUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[var(--ns-border)] bg-[var(--ns-surface-alt)] px-3 text-xs font-semibold text-[var(--ns-text)] transition-colors hover:border-[var(--ns-emerald)]"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[var(--ns-border)] bg-[var(--ns-surface-alt)] px-3 text-xs font-medium text-[var(--ns-text)] transition-colors hover:border-[var(--ns-emerald)]"
                     >
                       <FaLinkedinIn size={13} className="text-[var(--ns-emerald)]" />
                       <span>LinkedIn</span>
@@ -640,7 +632,7 @@ export default function NetShareShowcasePage() {
                       href={member.githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[var(--ns-border)] bg-[var(--ns-surface-alt)] px-3 text-xs font-semibold text-[var(--ns-text)] transition-colors hover:border-[var(--ns-emerald)]"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[var(--ns-border)] bg-[var(--ns-surface-alt)] px-3 text-xs font-medium text-[var(--ns-text)] transition-colors hover:border-[var(--ns-emerald)]"
                     >
                       <FaGithub size={14} />
                       <span>GitHub</span>
@@ -652,7 +644,7 @@ export default function NetShareShowcasePage() {
                       href={member.portfolioUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[var(--ns-border)] bg-[var(--ns-surface-alt)] px-3 text-xs font-semibold text-[var(--ns-text)] transition-colors hover:border-[var(--ns-emerald)]"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[var(--ns-border)] bg-[var(--ns-surface-alt)] px-3 text-xs font-medium text-[var(--ns-text)] transition-colors hover:border-[var(--ns-emerald)]"
                     >
                       <span>Portfolio</span>
                       <ArrowUpRight size={13} />
@@ -662,7 +654,7 @@ export default function NetShareShowcasePage() {
                   {member.email && (
                     <a
                       href={`mailto:${member.email}`}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[var(--ns-border)] bg-[var(--ns-surface-alt)] px-3 text-xs font-semibold text-[var(--ns-text)] transition-colors hover:border-[var(--ns-emerald)]"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[var(--ns-border)] bg-[var(--ns-surface-alt)] px-3 text-xs font-medium text-[var(--ns-text)] transition-colors hover:border-[var(--ns-emerald)]"
                     >
                       <Mail size={13} />
                       <span>Email</span>
@@ -673,26 +665,24 @@ export default function NetShareShowcasePage() {
             ))}
           </div>
 
-          {/* Section H — Project Supervisor */}
+          {/* Supervisor */}
           <div
             id="supervisor"
-            className="flex flex-col gap-3 rounded-[16px] border border-[var(--ns-border)] border-l-[3px] border-l-[var(--ns-emerald)] bg-[var(--ns-surface)] p-6 sm:flex-row sm:items-center sm:justify-between"
+            className="flex items-center gap-4 rounded-[14px] border border-[var(--ns-border)] border-l-[3px] border-l-[var(--ns-emerald)] bg-[var(--ns-surface)] p-5 sm:p-6"
           >
-            <div className="flex items-center gap-4">
-              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-[var(--ns-emerald-line)] bg-[var(--ns-emerald-soft)] text-[var(--ns-emerald)]">
-                <UserCheck size={20} />
-              </span>
-              <div>
-                <p className="font-mono text-xs font-medium text-[var(--ns-emerald)]">
-                  {supervisor.label}
-                </p>
-                <h3 className="font-display text-lg font-bold text-[var(--ns-text)]">
-                  {supervisor.name}
-                </h3>
-                <p className="text-sm text-[var(--ns-text-secondary)]">
-                  {supervisor.institution}
-                </p>
-              </div>
+            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-[var(--ns-emerald-line)] bg-[var(--ns-emerald-soft)] text-[var(--ns-emerald)]">
+              <UserCheck size={20} strokeWidth={1.6} />
+            </span>
+            <div>
+              <p className="text-xs font-medium text-[var(--ns-emerald)]">
+                {supervisor.label}
+              </p>
+              <h3 className="font-display text-lg font-semibold text-[var(--ns-text)]">
+                {supervisor.name}
+              </h3>
+              <p className="text-sm text-[var(--ns-text-secondary)]">
+                {supervisor.institution}
+              </p>
             </div>
           </div>
         </div>
@@ -705,52 +695,28 @@ export default function NetShareShowcasePage() {
         className="border-b border-[var(--ns-border)] py-16 lg:py-20"
       >
         <div className="container-studio space-y-8">
-          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div className="space-y-2.5">
-              <p className="font-mono text-xs font-medium text-[var(--ns-emerald)]">
-                07 · Important Project Links
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div className="space-y-2">
+              <p className="text-sm font-medium text-[var(--ns-emerald)]">
+                Project links
               </p>
               <h2
                 id="ns-links-heading"
-                className="font-display text-3xl font-bold leading-tight text-[var(--ns-text)] sm:text-4xl"
+                className="font-display text-3xl font-semibold leading-tight text-[var(--ns-text)] sm:text-[2.25rem]"
               >
-                Explore the platform and resources.
+                Explore the platform and profiles.
               </h2>
             </div>
 
-            <div className="flex flex-wrap gap-2">
-              <a
-                href={hero.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-9 items-center gap-1.5 rounded-[8px] bg-[var(--ns-forest)] px-3.5 text-xs font-semibold text-white hover:opacity-90"
-              >
-                <span>Open Live Platform</span>
-                <ArrowUpRight size={13} />
-              </a>
-              <button
-                type="button"
-                onClick={() => scrollToSection("team")}
-                className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[var(--ns-border)] bg-[var(--ns-surface)] px-3.5 text-xs font-semibold text-[var(--ns-text)] hover:border-[var(--ns-emerald)]"
-              >
-                Meet the Team
-              </button>
-              <a
-                href="https://github.com/HashimDev1"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[var(--ns-border)] bg-[var(--ns-surface)] px-3.5 text-xs font-semibold text-[var(--ns-text)] hover:border-[var(--ns-emerald)]"
-              >
-                View Developer Profile
-              </a>
-              <button
-                type="button"
-                onClick={() => scrollToSection("architecture")}
-                className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[var(--ns-border)] bg-[var(--ns-surface)] px-3.5 text-xs font-semibold text-[var(--ns-text)] hover:border-[var(--ns-emerald)]"
-              >
-                Explore Project Architecture
-              </button>
-            </div>
+            <a
+              href={hero.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-10 w-fit shrink-0 items-center gap-1.5 rounded-[9px] bg-[var(--ns-forest)] px-4 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+            >
+              <span>Open Live Platform</span>
+              <ArrowUpRight size={14} />
+            </a>
           </div>
 
           <div className="divide-y divide-[var(--ns-border)] border-y border-[var(--ns-border)]">
@@ -760,10 +726,10 @@ export default function NetShareShowcasePage() {
                 href={link.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex flex-col justify-between gap-2 py-4 transition-colors hover:bg-[var(--ns-surface-alt)] sm:flex-row sm:items-center sm:px-3"
+                className="group flex flex-col justify-between gap-1.5 py-4 transition-colors hover:bg-[var(--ns-surface-alt)] sm:flex-row sm:items-center sm:px-3"
               >
                 <div>
-                  <p className="font-display text-base font-semibold text-[var(--ns-text)]">
+                  <p className="font-display text-[15px] font-semibold text-[var(--ns-text)]">
                     {link.label}
                   </p>
                   <p className="text-xs text-[var(--ns-text-secondary)]">
@@ -781,14 +747,16 @@ export default function NetShareShowcasePage() {
             ))}
           </div>
 
-          {/* Subtle print/QR asset links for the team */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs text-[var(--ns-text-muted)]">
-            <span>Permanent networking card &amp; QR exports:</span>
+          {/* Print-ready networking card & QR downloads */}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[var(--ns-border)] bg-[var(--ns-surface)] px-4 py-3.5 text-xs">
+            <span className="font-medium text-[var(--ns-text-secondary)]">
+              Networking mini-card &amp; permanent QR downloads
+            </span>
             <div className="flex flex-wrap gap-2">
               <a
                 href={printAssets.cardPdf}
                 download="netshare-mini-card.pdf"
-                className="inline-flex items-center gap-1.5 rounded-[7px] border border-[var(--ns-border)] bg-[var(--ns-surface)] px-2.5 py-1 font-medium text-[var(--ns-text-secondary)] hover:border-[var(--ns-emerald)] hover:text-[var(--ns-text)]"
+                className="inline-flex h-8 items-center gap-1.5 rounded-[7px] border border-[var(--ns-border)] bg-[var(--ns-surface-alt)] px-3 font-medium text-[var(--ns-text)] hover:border-[var(--ns-emerald)]"
               >
                 <Download size={12} />
                 Card PDF
@@ -796,7 +764,7 @@ export default function NetShareShowcasePage() {
               <a
                 href={printAssets.cardPng}
                 download="netshare-mini-card.png"
-                className="inline-flex items-center gap-1.5 rounded-[7px] border border-[var(--ns-border)] bg-[var(--ns-surface)] px-2.5 py-1 font-medium text-[var(--ns-text-secondary)] hover:border-[var(--ns-emerald)] hover:text-[var(--ns-text)]"
+                className="inline-flex h-8 items-center gap-1.5 rounded-[7px] border border-[var(--ns-border)] bg-[var(--ns-surface-alt)] px-3 font-medium text-[var(--ns-text)] hover:border-[var(--ns-emerald)]"
               >
                 <Download size={12} />
                 Card PNG
@@ -804,7 +772,7 @@ export default function NetShareShowcasePage() {
               <a
                 href={printAssets.qrPng}
                 download="netshare-project-qr.png"
-                className="inline-flex items-center gap-1.5 rounded-[7px] border border-[var(--ns-border)] bg-[var(--ns-surface)] px-2.5 py-1 font-medium text-[var(--ns-text-secondary)] hover:border-[var(--ns-emerald)] hover:text-[var(--ns-text)]"
+                className="inline-flex h-8 items-center gap-1.5 rounded-[7px] border border-[var(--ns-border)] bg-[var(--ns-surface-alt)] px-3 font-medium text-[var(--ns-text)] hover:border-[var(--ns-emerald)]"
               >
                 <Download size={12} />
                 QR PNG
@@ -812,7 +780,7 @@ export default function NetShareShowcasePage() {
               <a
                 href={printAssets.qrSvg}
                 download="netshare-project-qr.svg"
-                className="inline-flex items-center gap-1.5 rounded-[7px] border border-[var(--ns-border)] bg-[var(--ns-surface)] px-2.5 py-1 font-medium text-[var(--ns-text-secondary)] hover:border-[var(--ns-emerald)] hover:text-[var(--ns-text)]"
+                className="inline-flex h-8 items-center gap-1.5 rounded-[7px] border border-[var(--ns-border)] bg-[var(--ns-surface-alt)] px-3 font-medium text-[var(--ns-text)] hover:border-[var(--ns-emerald)]"
               >
                 <Download size={12} />
                 QR SVG
@@ -828,12 +796,12 @@ export default function NetShareShowcasePage() {
         aria-labelledby="ns-cta-heading"
         className="relative overflow-hidden bg-[var(--ns-forest)] py-16 text-[var(--ns-ivory)] lg:py-20"
       >
-        <NetShareNetworkGraphic className="pointer-events-none absolute -bottom-24 -left-16 hidden h-[300px] w-[420px] opacity-50 lg:block" />
+        <NetShareNetworkGraphic className="pointer-events-none absolute -bottom-24 -left-16 hidden h-[300px] w-[420px] opacity-40 lg:block" />
         <div className="container-studio relative flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
           <div className="max-w-xl space-y-3">
             <h2
               id="ns-cta-heading"
-              className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl"
+              className="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl"
             >
               Interested in NetShare?
             </h2>
@@ -862,7 +830,7 @@ export default function NetShareShowcasePage() {
             <button
               type="button"
               onClick={() => navigate("/")}
-              className="inline-flex h-11 items-center rounded-[10px] px-3 text-sm font-medium text-emerald-200 transition-colors hover:text-white"
+              className="inline-flex h-11 items-center px-3 text-sm font-medium text-emerald-200 transition-colors hover:text-white"
             >
               Visit Portfolio
             </button>
@@ -870,7 +838,7 @@ export default function NetShareShowcasePage() {
         </div>
       </section>
 
-      {/* Lightbox for Product Captures */}
+      {/* Lightbox for Interface Captures */}
       {lightboxShot && (
         <div
           role="dialog"
